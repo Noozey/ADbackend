@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "MvgQSepleG4=",
+  "success": true,
+  "projectFilePath": "D:\\college stuf\\ad\\groupcoursework\\backend\\backend\\backend.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Nooze\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.3\\microsoft.aspnetcore.openapi.10.0.3.nupkg.sha512",
+    "C:\\Users\\Nooze\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
