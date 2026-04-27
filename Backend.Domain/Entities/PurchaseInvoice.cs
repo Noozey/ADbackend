@@ -1,4 +1,7 @@
-﻿namespace Backend.Domain.Entities
+﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Backend.Domain.Entities
 {
     public class PurchaseInvoice
     {
