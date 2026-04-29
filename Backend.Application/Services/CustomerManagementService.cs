@@ -27,7 +27,7 @@ public sealed class CustomerManagementService : ICustomerManagementService
         ValidateVehicles(request.Vehicles);
 
         var staffUser = await userRepository.GetByIdAsync(request.StaffId, cancellationToken)
-            ?? throw new NotFoundException("Registering staff member not found.");
+            ?? throw new NotFoundException("Staff member not found.");
 
         if (staffUser.Role == UserRole.Customer)
         {
@@ -125,7 +125,7 @@ public sealed class CustomerManagementService : ICustomerManagementService
         var normalizedVehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
         if (await userRepository.ExistsVehicleNumberAsync(normalizedVehicleNumber, null, cancellationToken))
         {
-            throw new ConflictException("A vehicle with this number already exists.");
+            throw new ConflictException($"A vehicle with the number '{normalizedVehicleNumber}' already exists.");
         }
 
         customer.Vehicles.Add(MapVehicle(request));
@@ -158,7 +158,7 @@ public sealed class CustomerManagementService : ICustomerManagementService
         var normalizedVehicleNumber = NormalizeVehicleNumber(request.VehicleNumber);
         if (await userRepository.ExistsVehicleNumberAsync(normalizedVehicleNumber, request.VehicleId, cancellationToken))
         {
-            throw new ConflictException("A vehicle with this number already exists.");
+            throw new ConflictException($"A vehicle with the number '{normalizedVehicleNumber}' already exists.");
         }
 
         vehicle.VehicleNumber = normalizedVehicleNumber;
@@ -236,7 +236,7 @@ public sealed class CustomerManagementService : ICustomerManagementService
 
             if (await userRepository.ExistsVehicleNumberAsync(normalizedVehicleNumber, null, cancellationToken))
             {
-                throw new ConflictException($"Vehicle number '{normalizedVehicleNumber}' already exists.");
+                throw new ConflictException($"A vehicle with the number '{normalizedVehicleNumber}' already exists.");
             }
         }
     }
