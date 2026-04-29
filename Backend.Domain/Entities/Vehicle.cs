@@ -8,12 +8,13 @@ namespace Backend.Domain.Entities
         [Key]
         public int VehicleId { get; set; }
         [Required]
-        public int CustomerId { get; set; }
+        public string CustomerId { get; set; } = string.Empty;
         [ForeignKey("CustomerId")]
         public User? Customer { get; set; }
 
         [Required]
-        public string VehicleNumber { get; set; } = string.Empty; public string Make { get; set; } = string.Empty;
+        public string VehicleNumber { get; set; } = string.Empty;
+        public string Make { get; set; } = string.Empty;
         public string Model { get; set; } = string.Empty;
         public int Mileage { get; set; }
     }
