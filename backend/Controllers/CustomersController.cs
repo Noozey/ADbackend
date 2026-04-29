@@ -1,6 +1,7 @@
 using Backend.Application.Common;
 using Backend.Application.DTOs.Customers;
 using Backend.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
@@ -17,6 +18,7 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyCollection<CustomerResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyCollection<CustomerResponse>>> GetAll(CancellationToken cancellationToken)
     {
         var customers = await customerManagementService.GetAllCustomersAsync(cancellationToken);
@@ -24,6 +26,8 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpGet("{customerId:int}")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> GetById(int customerId, CancellationToken cancellationToken)
     {
         try
@@ -38,6 +42,10 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpPost("staff-registration")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CustomerResponse>> RegisterByStaff(
         RegisterCustomerByStaffRequest request,
         CancellationToken cancellationToken)
@@ -62,6 +70,9 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpPost("self-register")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CustomerResponse>> SelfRegister(
         SelfRegisterCustomerRequest request,
         CancellationToken cancellationToken)
@@ -82,6 +93,10 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpPut("{customerId:int}/profile")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CustomerResponse>> UpdateProfile(
         int customerId,
         UpdateCustomerProfileRequest request,
@@ -112,6 +127,10 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpPost("{customerId:int}/vehicles")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CustomerResponse>> AddVehicle(
         int customerId,
         AddVehicleRequest request,
@@ -137,6 +156,10 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpPut("{customerId:int}/vehicles/{vehicleId:int}")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<CustomerResponse>> UpdateVehicle(
         int customerId,
         int vehicleId,
@@ -168,6 +191,8 @@ public sealed class CustomersController : ControllerBase
     }
 
     [HttpDelete("{customerId:int}/vehicles/{vehicleId:int}")]
+    [ProducesResponseType(typeof(CustomerResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<CustomerResponse>> RemoveVehicle(
         int customerId,
         int vehicleId,

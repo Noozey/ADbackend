@@ -1,6 +1,7 @@
 using Backend.Application.Common;
 using Backend.Application.DTOs.Staff;
 using Backend.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
@@ -17,6 +18,7 @@ public sealed class StaffController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyCollection<StaffResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyCollection<StaffResponse>>> GetAll(CancellationToken cancellationToken)
     {
         var staffMembers = await staffManagementService.GetAllStaffAsync(cancellationToken);
@@ -24,6 +26,8 @@ public sealed class StaffController : ControllerBase
     }
 
     [HttpGet("{staffId:int}")]
+    [ProducesResponseType(typeof(StaffResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StaffResponse>> GetById(int staffId, CancellationToken cancellationToken)
     {
         try
@@ -38,6 +42,9 @@ public sealed class StaffController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(StaffResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status409Conflict)]
     public async Task<ActionResult<StaffResponse>> Register(
         RegisterStaffRequest request,
         CancellationToken cancellationToken)
@@ -58,6 +65,9 @@ public sealed class StaffController : ControllerBase
     }
 
     [HttpPut("{staffId:int}/role")]
+    [ProducesResponseType(typeof(StaffResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<StaffResponse>> UpdateRole(
         int staffId,
         UpdateStaffRoleRequest request,

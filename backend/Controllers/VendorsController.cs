@@ -1,6 +1,7 @@
 using Backend.Application.Common;
 using Backend.Application.DTOs.Vendors;
 using Backend.Application.Interfaces.Services;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
@@ -17,6 +18,7 @@ public sealed class VendorsController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyCollection<VendorResponse>), StatusCodes.Status200OK)]
     public async Task<ActionResult<IReadOnlyCollection<VendorResponse>>> GetAll(CancellationToken cancellationToken)
     {
         var vendors = await vendorManagementService.GetAllVendorsAsync(cancellationToken);
@@ -24,6 +26,8 @@ public sealed class VendorsController : ControllerBase
     }
 
     [HttpGet("{vendorId:int}")]
+    [ProducesResponseType(typeof(VendorResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<VendorResponse>> GetById(int vendorId, CancellationToken cancellationToken)
     {
         try
@@ -38,6 +42,8 @@ public sealed class VendorsController : ControllerBase
     }
 
     [HttpPost]
+    [ProducesResponseType(typeof(VendorResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<VendorResponse>> Create(
         CreateVendorRequest request,
         CancellationToken cancellationToken)
@@ -54,6 +60,9 @@ public sealed class VendorsController : ControllerBase
     }
 
     [HttpPut("{vendorId:int}")]
+    [ProducesResponseType(typeof(VendorResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<ActionResult<VendorResponse>> Update(
         int vendorId,
         UpdateVendorRequest request,
@@ -80,6 +89,8 @@ public sealed class VendorsController : ControllerBase
     }
 
     [HttpDelete("{vendorId:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(int vendorId, CancellationToken cancellationToken)
     {
         try
