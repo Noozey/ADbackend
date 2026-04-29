@@ -89,7 +89,7 @@ public sealed class CustomersController : ControllerBase
     {
         if (customerId != request.CustomerId)
         {
-            return BadRequest("Route customer id does not match the payload.");
+            return BadRequest("The customer ID in the route must match the customer ID in the request body.");
         }
 
         try
@@ -145,7 +145,7 @@ public sealed class CustomersController : ControllerBase
     {
         if (vehicleId != request.VehicleId)
         {
-            return BadRequest("Route vehicle id does not match the payload.");
+            return BadRequest("The vehicle ID in the route must match the vehicle ID in the request body.");
         }
 
         try

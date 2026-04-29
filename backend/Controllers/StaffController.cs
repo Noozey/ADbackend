@@ -65,7 +65,7 @@ public sealed class StaffController : ControllerBase
     {
         if (staffId != request.StaffId)
         {
-            return BadRequest("Route staff id does not match the payload.");
+            return BadRequest("The staff ID in the route must match the staff ID in the request body.");
         }
 
         try

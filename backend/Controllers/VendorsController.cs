@@ -61,7 +61,7 @@ public sealed class VendorsController : ControllerBase
     {
         if (vendorId != request.VendorId)
         {
-            return BadRequest("Route vendor id does not match the payload.");
+            return BadRequest("The vendor ID in the route must match the vendor ID in the request body.");
         }
 
         try
