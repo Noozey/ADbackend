@@ -7,13 +7,13 @@ namespace Backend.Domain.Entities
     {
         [Key]
         public int Id { get; set; }
-        public int CustomerId { get; set; }
+        public string CustomerId { get; set; } = string.Empty;
         [ForeignKey("CustomerId")]
         public User? Customer { get; set; }
 
-        public string Type { get; set; } = "Review"; // Review or PartRequest
+        public string Type { get; set; } = "Review";
         public string Content { get; set; } = string.Empty;
-        public int? Rating { get; set; } // Nullable if it's a part request
+        public int? Rating { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     }
 }
