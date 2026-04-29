@@ -18,9 +18,8 @@ export function LoginPage() {
       if (data.success) {
         login(data.token, data.userId, data.email, data.fullName, data.roles);
         const roles = data.roles as string[];
-        if (roles.includes('Admin')) navigate('/admin');
-        else if (roles.includes('Staff')) navigate('/staff');
-        else navigate('/customer');
+        if (roles.includes('Admin') || roles.includes('Staff')) navigate('/parts');
+        else navigate('/');
       } else {
         setError(data.message || 'Login failed');
       }

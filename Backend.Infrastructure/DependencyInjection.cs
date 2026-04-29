@@ -57,7 +57,12 @@ public static class DependencyInjection
             };
         });
 
-        services.AddAuthorization();
+        services.AddAuthorization(options =>
+        {
+            options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+            options.AddPolicy("StaffOrAdmin", policy => policy.RequireRole("Staff", "Admin"));
+            options.AddPolicy("CustomerOnly", policy => policy.RequireRole("Customer"));
+        });
         services.AddHttpContextAccessor();
 
         services.AddScoped<ITokenService, TokenService>();
