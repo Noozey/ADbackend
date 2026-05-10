@@ -5,9 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
-/// <summary>
-/// Customer lookup and history endpoints for staff.
-/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class CustomersController : ControllerBase
@@ -16,11 +13,7 @@ public class CustomersController : ControllerBase
 
     public CustomersController(AppDbContext db) => _db = db;
 
-    /// <summary>
-    /// Gets customer details, vehicles, and service history.
-    /// </summary>
-    /// <param name="id">Customer identifier.</param>
-    /// <returns>Customer detail payload.</returns>
+
     [HttpGet("{id}")]
     public async Task<ActionResult<CustomerDetailDto>> GetCustomerDetails(int id)
     {
@@ -64,12 +57,7 @@ public class CustomersController : ControllerBase
 
         return dto;
     }
-
-    /// <summary>
-    /// Searches customers by vehicle number, phone, ID, or name.
-    /// </summary>
-    /// <param name="q">Search term.</param>
-    /// <returns>Matching customers.</returns>
+    
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<CustomerSearchResultDto>>> Search([FromQuery] string q)
     {
