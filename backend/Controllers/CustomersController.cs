@@ -5,6 +5,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace backend.Controllers;
 
+/// <summary>
+/// Customer lookup and history endpoints for staff.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 public class CustomersController : ControllerBase
@@ -13,7 +16,11 @@ public class CustomersController : ControllerBase
 
     public CustomersController(AppDbContext db) => _db = db;
 
-    // F8 – Staff views customer details, history, and vehicle info
+    /// <summary>
+    /// Gets customer details, vehicles, and service history.
+    /// </summary>
+    /// <param name="id">Customer identifier.</param>
+    /// <returns>Customer detail payload.</returns>
     [HttpGet("{id}")]
     public async Task<ActionResult<CustomerDetailDto>> GetCustomerDetails(int id)
     {
@@ -58,10 +65,11 @@ public class CustomersController : ControllerBase
         return dto;
     }
 
-    // ───────────────────────────────────────────────
-    // F10 – Staff searches customers by vehicle number, phone, ID, or name
-    // GET: api/customers/search?q={query}
-    // ───────────────────────────────────────────────
+    /// <summary>
+    /// Searches customers by vehicle number, phone, ID, or name.
+    /// </summary>
+    /// <param name="q">Search term.</param>
+    /// <returns>Matching customers.</returns>
     [HttpGet("search")]
     public async Task<ActionResult<IEnumerable<CustomerSearchResultDto>>> Search([FromQuery] string q)
     {
@@ -95,10 +103,11 @@ public class CustomersController : ControllerBase
         return results;
     }
 
-    // ───────────────────────────────────────────────
-    // F14 – Customers view their purchase/service history
-    // GET: api/customers/{id}/history
-    // ───────────────────────────────────────────────
+    /// <summary>
+    /// Gets service history for a customer.
+    /// </summary>
+    /// <param name="id">Customer identifier.</param>
+    /// <returns>Service history records.</returns>
     [HttpGet("{id}/history")]
     public async Task<ActionResult<IEnumerable<ServiceRecordDto>>> GetHistory(int id)
     {

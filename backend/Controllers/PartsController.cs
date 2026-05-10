@@ -6,11 +6,17 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Backend.Controllers;
 
+/// <summary>
+/// Admin part management endpoints.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = PolicyNames.AdminOnly)]
 public class PartsController(IPartsService partsService) : ControllerBase
 {
+    /// <summary>
+    /// Gets all parts.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -18,6 +24,9 @@ public class PartsController(IPartsService partsService) : ControllerBase
         return Ok(parts);
     }
 
+    /// <summary>
+    /// Gets a part by id.
+    /// </summary>
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -25,6 +34,9 @@ public class PartsController(IPartsService partsService) : ControllerBase
         return part == null ? NotFound() : Ok(part);
     }
 
+    /// <summary>
+    /// Creates a new part.
+    /// </summary>
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateProductDto dto)
     {
@@ -32,6 +44,9 @@ public class PartsController(IPartsService partsService) : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = part.PartId }, part);
     }
 
+    /// <summary>
+    /// Updates an existing part.
+    /// </summary>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdateProductDto dto)
     {
@@ -39,6 +54,9 @@ public class PartsController(IPartsService partsService) : ControllerBase
         return Ok(part);
     }
 
+    /// <summary>
+    /// Deletes a part.
+    /// </summary>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

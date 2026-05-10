@@ -9,6 +9,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Controllers;
 
+/// <summary>
+/// Admin purchase invoice endpoints.
+/// </summary>
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = PolicyNames.AdminOnly)]
@@ -23,6 +26,9 @@ public class PurchasesController : ControllerBase
         _currentUserService = currentUserService;
     }
 
+    /// <summary>
+    /// Gets all purchase invoices.
+    /// </summary>
     [HttpGet]
     public async Task<ActionResult<IEnumerable<PurchaseInvoiceDto>>> GetAll()
     {
@@ -62,6 +68,9 @@ public class PurchasesController : ControllerBase
         return Ok(results);
     }
 
+    /// <summary>
+    /// Gets a purchase invoice by id.
+    /// </summary>
     [HttpGet("{id}")]
     public async Task<ActionResult<PurchaseInvoiceDto>> GetById(int id)
     {
@@ -99,6 +108,9 @@ public class PurchasesController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Creates a purchase invoice and updates part stock.
+    /// </summary>
     [HttpPost]
     public async Task<ActionResult<PurchaseInvoiceDto>> Create([FromBody] CreatePurchaseInvoiceDto dto)
     {
@@ -191,6 +203,9 @@ public class PurchasesController : ControllerBase
         });
     }
 
+    /// <summary>
+    /// Updates a purchase invoice and recalculates part stock.
+    /// </summary>
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, [FromBody] UpdatePurchaseInvoiceDto dto)
     {
@@ -270,6 +285,9 @@ public class PurchasesController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// Deletes a purchase invoice and reverts part stock.
+    /// </summary>
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
