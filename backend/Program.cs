@@ -1,13 +1,4 @@
 using Backend.Infrastructure;
-using Backend.Infrastructure.Data;
-using Backend.Application.Interfaces;
-using Backend.Application.Services;
-using Backend.Infrastructure.Auth;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.WebHost.UseUrls("http://localhost:5100", "https://localhost:5101");
@@ -19,12 +10,9 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-await DbSeeder.SeedRolesAsync(app.Services);
-
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseCors(options => options.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
 }
 
 app.UseAuthentication();

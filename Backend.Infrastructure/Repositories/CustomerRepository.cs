@@ -76,7 +76,7 @@ public class CustomerRepository : ICustomerRepository
     public Task<List<Customer>> SearchCustomersAsync(string searchTerm)
     {
         return _context.Customers
-            .Where(c => c.Name.Contains(searchTerm) || c.Email.Contains(searchTerm))
+            .Where(c => c.Name.Contains(searchTerm) || (c.Email ?? string.Empty).Contains(searchTerm))
             .ToListAsync();
     }
 
