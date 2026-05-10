@@ -103,11 +103,6 @@ public class CustomersController : ControllerBase
         return results;
     }
 
-    /// <summary>
-    /// Gets service history for a customer.
-    /// </summary>
-    /// <param name="id">Customer identifier.</param>
-    /// <returns>Service history records.</returns>
     [HttpGet("{id}/history")]
     public async Task<ActionResult<IEnumerable<ServiceRecordDto>>> GetHistory(int id)
     {
