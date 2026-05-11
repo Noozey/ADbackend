@@ -8,7 +8,7 @@ namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.AdminOnly)]
+[Authorize(Policy = PolicyNames.StaffOrAdmin)]
 public class PartsController(IPartsService partsService) : ControllerBase
 {
     [HttpGet]

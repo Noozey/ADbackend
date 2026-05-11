@@ -1,9 +1,11 @@
 using System.Text;
 using Backend.Application.Interfaces;
 using Backend.Application.Services;
+using Backend.Domain.Constants;
 using Backend.Domain.Entities;
 using Backend.Infrastructure.Auth;
 using Backend.Infrastructure.Data;
+using Backend.Infrastructure.Repositories;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -59,15 +61,21 @@ public static class DependencyInjection
 
         services.AddAuthorization(options =>
         {
-            options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
-            options.AddPolicy("StaffOrAdmin", policy => policy.RequireRole("Staff", "Admin"));
-            options.AddPolicy("CustomerOnly", policy => policy.RequireRole("Customer"));
+            options.AddPolicy(PolicyNames.AdminOnly, policy => policy.RequireRole(Roles.Admin));
+            options.AddPolicy(PolicyNames.StaffOrAdmin, policy => policy.RequireRole(Roles.Staff, Roles.Admin));
+            options.AddPolicy(PolicyNames.CustomerOnly, policy => policy.RequireRole(Roles.Customer));
         });
         services.AddHttpContextAccessor();
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IPartsService, PartsService>();
+        services.AddScoped<IPartsRepository, PartsRepository>();
+        services.AddScoped<IUserService, UserService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
+        services.AddScoped<ICustomerRepository, CustomerRepository>();
+        services.AddScoped<ISalesInvoiceRepository, SalesInvoiceRepository>();
+        services.AddScoped<ISaleInvoiceService, SaleInvoiceService>();
 
         return services;
     }

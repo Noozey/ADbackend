@@ -19,7 +19,10 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-await DbSeeder.SeedRolesAsync(app.Services);
+using (var scope = app.Services.CreateScope())
+{
+    await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
 
 if (app.Environment.IsDevelopment())
 {
