@@ -7,22 +7,30 @@ namespace Backend.Domain.Entities
     {
         [Key]
         public int InvoiceId { get; set; }
-        public int CustomerId { get; set; }
+
+        public required string CustomerId { get; set; }
+
         [ForeignKey("CustomerId")]
         public User? Customer { get; set; }
 
-        public int StaffId { get; set; }
+        public required string StaffId { get; set; }
+
         [ForeignKey("StaffId")]
         public User? Staff { get; set; }
 
         public DateTime SaleDate { get; set; } = DateTime.UtcNow;
+
         public DateTime DueDate { get; set; }
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal Subtotal { get; set; }
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal DiscountAmount { get; set; }
+
         [Column(TypeName = "decimal(18,2)")]
         public decimal TotalAmount { get; set; }
+
         public string PaymentStatus { get; set; } = "Paid";
     }
 }

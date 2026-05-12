@@ -1,7 +1,6 @@
-using Microsoft.AspNetCore.Identity;
+using Backend.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-using Backend.Domain.Entities;
 
 namespace Backend.Infrastructure.Data;
 
@@ -13,6 +12,9 @@ public class AppDbContext : IdentityDbContext<User>
 
     public DbSet<Part> Parts { get; set; }
     public DbSet<Customer> Customers { get; set; }
+    public DbSet<SalesInvoice> SalesInvoices { get; set; }
+
+    public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
