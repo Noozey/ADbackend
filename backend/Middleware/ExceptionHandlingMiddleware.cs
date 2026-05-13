@@ -56,6 +56,7 @@ public class ExceptionHandlingMiddleware
                     Success = false,
                     Message = "Validation failed",
                     Errors = validation.Errors.SelectMany(e => e.Value).ToList(),
+                    ErrorDetails = validation.Errors,
                     StatusCode = (int)HttpStatusCode.BadRequest
                 };
                 await response.WriteAsync(JsonSerializer.Serialize(apiResponse));

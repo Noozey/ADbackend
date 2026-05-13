@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Backend.Application.DTOs;
 
 public class ApiResponse<T>
@@ -6,6 +8,7 @@ public class ApiResponse<T>
     public string Message { get; set; } = string.Empty;
     public T? Data { get; set; }
     public List<string>? Errors { get; set; }
+    public IDictionary<string, string[]>? ErrorDetails { get; set; }
     public int StatusCode { get; set; }
 
     public static ApiResponse<T> SuccessResponse(T data, string message = "Success", int statusCode = 200)

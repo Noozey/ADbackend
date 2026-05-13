@@ -43,6 +43,11 @@ public class PartsRepository : IPartsRepository
         return _context.Parts.FindAsync(id).AsTask();
     }
 
+    public async Task<IEnumerable<Part>> GetByIdsAsync(IEnumerable<int> ids)
+    {
+        return await _context.Parts.Where(p => ids.Contains(p.PartId)).ToListAsync();
+    }
+
     public void Create(Part entity)
     {
         _context.Parts.Add(entity);
