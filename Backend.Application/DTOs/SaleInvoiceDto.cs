@@ -2,7 +2,7 @@ namespace Backend.Application.DTOs;
 
 public class CreateSaleInvoiceDto
 {
-    public int CustomerId { get; set; }
+    public string CustomerId { get; set; } = string.Empty;
     public List<CreateSaleInvoiceItemDto> Items { get; set; } = new();
 }
 
@@ -15,7 +15,7 @@ public class CreateSaleInvoiceItemDto
 public class SaleInvoiceResponseDto
 {
     public int InvoiceId { get; set; }
-    public int CustomerId { get; set; }
+    public string CustomerId { get; set; } = string.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public string StaffId { get; set; } = string.Empty;
     public string StaffName { get; set; } = string.Empty;

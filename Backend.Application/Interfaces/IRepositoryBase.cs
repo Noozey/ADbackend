@@ -22,11 +22,3 @@ public interface IPartsRepository : IRepositoryBase<Part>
 {
 }
 
-public interface ICustomerRepository : IRepositoryBase<Customer>
-{
-    Task<List<Customer>> SearchCustomersAsync(string searchTerm);
-    Task<List<Customer>> GetRegularCustomersAsync(int days = 30);
-    Task<List<Customer>> GetHighSpendersAsync(decimal minAmount);
-    Task<List<Customer>> GetCustomersWithPendingCreditsAsync();
-    Task<decimal> GetCustomerTotalSpentAsync(int customerId);
-}

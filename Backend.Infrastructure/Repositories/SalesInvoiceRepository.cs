@@ -84,7 +84,7 @@ public class SalesInvoiceRepository : ISalesInvoiceRepository
             .FirstOrDefaultAsync(i => i.InvoiceId == id);
     }
 
-    public async Task<List<SalesInvoice>> GetByCustomerIdWithDetailsAsync(int customerId)
+    public async Task<List<SalesInvoice>> GetByCustomerIdWithDetailsAsync(string customerId)
     {
         return await _context.SalesInvoices
             .Include(i => i.Customer)

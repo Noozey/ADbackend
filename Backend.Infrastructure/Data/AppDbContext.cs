@@ -11,18 +11,14 @@ public class AppDbContext : IdentityDbContext<User>
     }
 
     public DbSet<Part> Parts { get; set; }
-    public DbSet<Customer> Customers { get; set; }
     public DbSet<SalesInvoice> SalesInvoices { get; set; }
+    public DbSet<SalesItem> SalesItems { get; set; }
 
     public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-
-        modelBuilder.Entity<Customer>()
-            .HasIndex(c => c.Email)
-            .IsUnique();
 
         modelBuilder.Entity<Part>()
             .Property(p => p.Price)

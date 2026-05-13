@@ -7,42 +7,17 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Backend.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class FixIdentityForeignKeys : Migration
+    public partial class AddDueDateAndPurchaseInvoices : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
-                name: "SalesInvoices",
-                columns: table => new
-                {
-                    InvoiceId = table.Column<int>(type: "integer", nullable: false)
-                        .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                    CustomerId = table.Column<string>(type: "text", nullable: false),
-                    StaffId = table.Column<string>(type: "text", nullable: false),
-                    SaleDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    DueDate = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    Subtotal = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    DiscountAmount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    TotalAmount = table.Column<decimal>(type: "numeric(18,2)", nullable: false),
-                    PaymentStatus = table.Column<string>(type: "text", nullable: false)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SalesInvoices", x => x.InvoiceId);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_AspNetUsers_CustomerId",
-                        column: x => x.CustomerId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_SalesInvoices_AspNetUsers_StaffId",
-                        column: x => x.StaffId,
-                        principalTable: "AspNetUsers",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
+            migrationBuilder.AddColumn<DateTime>(
+                name: "DueDate",
+                table: "SalesInvoices",
+                type: "timestamp with time zone",
+                nullable: false,
+                defaultValue: new DateTime(1, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified));
 
             migrationBuilder.CreateTable(
                 name: "Vendor",
@@ -95,16 +70,6 @@ namespace Backend.Infrastructure.Migrations
                 name: "IX_PurchaseInvoices_VendorId",
                 table: "PurchaseInvoices",
                 column: "VendorId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SalesInvoices_CustomerId",
-                table: "SalesInvoices",
-                column: "CustomerId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SalesInvoices_StaffId",
-                table: "SalesInvoices",
-                column: "StaffId");
         }
 
         /// <inheritdoc />
@@ -114,10 +79,11 @@ namespace Backend.Infrastructure.Migrations
                 name: "PurchaseInvoices");
 
             migrationBuilder.DropTable(
-                name: "SalesInvoices");
-
-            migrationBuilder.DropTable(
                 name: "Vendor");
+
+            migrationBuilder.DropColumn(
+                name: "DueDate",
+                table: "SalesInvoices");
         }
     }
 }

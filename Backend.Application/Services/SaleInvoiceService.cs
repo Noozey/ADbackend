@@ -1,34 +1,40 @@
 using Backend.Application.DTOs;
 using Backend.Application.Exceptions;
 using Backend.Application.Interfaces;
+using Backend.Domain.Constants;
 using Backend.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace Backend.Application.Services;
 
 public class SaleInvoiceService : ISaleInvoiceService
 {
     private readonly ISalesInvoiceRepository _salesInvoiceRepository;
-    private readonly ICustomerRepository _customerRepository;
     private readonly IPartsRepository _partsRepository;
     private readonly ICurrentUserService _currentUser;
+    private readonly UserManager<User> _userManager;
 
     public SaleInvoiceService(
         ISalesInvoiceRepository salesInvoiceRepository,
-        ICustomerRepository customerRepository,
         IPartsRepository partsRepository,
-        ICurrentUserService currentUser)
+        ICurrentUserService currentUser,
+        UserManager<User> userManager)
     {
         _salesInvoiceRepository = salesInvoiceRepository;
-        _customerRepository = customerRepository;
         _partsRepository = partsRepository;
         _currentUser = currentUser;
+        _userManager = userManager;
     }
 
     public async Task<SaleInvoiceResponseDto> CreateAsync(CreateSaleInvoiceDto dto)
     {
-        // Validate customer exists
-        var customer = await _customerRepository.GetByIdAsync(dto.CustomerId)
+        // Validate customer exists and has Customer role
+        var customer = await _userManager.FindByIdAsync(dto.CustomerId)
             ?? throw new NotFoundException($"Customer with ID {dto.CustomerId} not found");
+
+        var roles = await _userManager.GetRolesAsync(customer);
+        if (!roles.Contains(Roles.Customer))
+            throw new UnauthorizedException("User does not have the Customer role");
 
         // Staff ID and name from JWT token
         var staffId = _currentUser.UserId
@@ -85,14 +91,14 @@ public class SaleInvoiceService : ISaleInvoiceService
         // Stock is re-validated inside the transaction with row-level locking
         var createdInvoice = await _salesInvoiceRepository.CreateInvoiceAsync(invoice, itemsToCreate);
 
-        return MapToDto(createdInvoice, customer.Name, staffName);
+        return MapToDto(createdInvoice, customer.FullName, staffName);
     }
 
     public async Task<List<SaleInvoiceResponseDto>> GetAllAsync()
     {
         var invoices = await _salesInvoiceRepository.GetAllWithDetailsAsync();
         return invoices.Select(i => MapToDto(i,
-            i.Customer?.Name ?? "Unknown",
+            i.Customer?.FullName ?? "Unknown",
             i.Staff?.FullName ?? "Unknown")).ToList();
     }
 
@@ -100,15 +106,15 @@ public class SaleInvoiceService : ISaleInvoiceService
     {
         var invoice = await _salesInvoiceRepository.GetByIdWithDetailsAsync(id);
         return invoice == null ? null : MapToDto(invoice,
-            invoice.Customer?.Name ?? "Unknown",
+            invoice.Customer?.FullName ?? "Unknown",
             invoice.Staff?.FullName ?? "Unknown");
     }
 
-    public async Task<List<SaleInvoiceResponseDto>> GetByCustomerIdAsync(int customerId)
+    public async Task<List<SaleInvoiceResponseDto>> GetByCustomerIdAsync(string customerId)
     {
         var invoices = await _salesInvoiceRepository.GetByCustomerIdWithDetailsAsync(customerId);
         return invoices.Select(i => MapToDto(i,
-            i.Customer?.Name ?? "Unknown",
+            i.Customer?.FullName ?? "Unknown",
             i.Staff?.FullName ?? "Unknown")).ToList();
     }
 
