@@ -11,7 +11,8 @@ namespace Backend.Domain.Entities
         [ForeignKey("VendorId")]
         public Vendor? Vendor { get; set; }
 
-        public int AdminId { get; set; }
+        public required string AdminId { get; set; }
+
         [ForeignKey("AdminId")]
         public User? Admin { get; set; }
 
