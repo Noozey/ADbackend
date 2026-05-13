@@ -12,6 +12,9 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
     public string? Email =>
         httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.Email);
 
+    public string? FullName =>
+        httpContextAccessor.HttpContext?.User?.FindFirstValue("fullName");
+
     public bool IsAuthenticated =>
         httpContextAccessor.HttpContext?.User?.Identity?.IsAuthenticated ?? false;
 

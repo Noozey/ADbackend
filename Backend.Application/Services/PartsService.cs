@@ -32,6 +32,7 @@ public class PartsService : IPartsService
             Description = dto.Description,
             Price = dto.Price,
             StockQuantity = dto.StockQuantity,
+            Category = dto.Category,
             PartNumber = dto.PartNumber,
             ImageUrl = dto.ImageUrl,
             CreatedAt = DateTime.UtcNow
@@ -51,6 +52,7 @@ public class PartsService : IPartsService
         part.Description = dto.Description;
         part.Price = dto.Price;
         part.StockQuantity = dto.StockQuantity;
+        part.Category = dto.Category;
         part.PartNumber = dto.PartNumber;
         part.ImageUrl = dto.ImageUrl;
         part.UpdatedAt = DateTime.UtcNow;

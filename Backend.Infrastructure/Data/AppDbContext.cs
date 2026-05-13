@@ -27,5 +27,33 @@ public class AppDbContext : IdentityDbContext<User>
         modelBuilder.Entity<Part>()
             .Property(p => p.Price)
             .HasColumnType("decimal(18,2)");
+
+        // SalesInvoice -> Customer (FK)
+        modelBuilder.Entity<SalesInvoice>()
+            .HasOne(si => si.Customer)
+            .WithMany()
+            .HasForeignKey(si => si.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // SalesInvoice -> Staff/User (FK)
+        modelBuilder.Entity<SalesInvoice>()
+            .HasOne(si => si.Staff)
+            .WithMany()
+            .HasForeignKey(si => si.StaffId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // SalesItem -> SalesInvoice (FK)
+        modelBuilder.Entity<SalesItem>()
+            .HasOne(si => si.Invoice)
+            .WithMany(i => i.Items)
+            .HasForeignKey(si => si.InvoiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // SalesItem -> Part (FK)
+        modelBuilder.Entity<SalesItem>()
+            .HasOne(si => si.Part)
+            .WithMany()
+            .HasForeignKey(si => si.PartId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

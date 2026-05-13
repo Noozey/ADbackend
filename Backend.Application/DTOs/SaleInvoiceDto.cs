@@ -1,0 +1,37 @@
+namespace Backend.Application.DTOs;
+
+public class CreateSaleInvoiceDto
+{
+    public int CustomerId { get; set; }
+    public List<CreateSaleInvoiceItemDto> Items { get; set; } = new();
+}
+
+public class CreateSaleInvoiceItemDto
+{
+    public int PartId { get; set; }
+    public int Quantity { get; set; }
+}
+
+public class SaleInvoiceResponseDto
+{
+    public int InvoiceId { get; set; }
+    public int CustomerId { get; set; }
+    public string CustomerName { get; set; } = string.Empty;
+    public string StaffId { get; set; } = string.Empty;
+    public string StaffName { get; set; } = string.Empty;
+    public DateTime SaleDate { get; set; }
+    public decimal Subtotal { get; set; }
+    public decimal DiscountAmount { get; set; }
+    public decimal TotalAmount { get; set; }
+    public List<SaleInvoiceItemResponseDto> Items { get; set; } = new();
+}
+
+public class SaleInvoiceItemResponseDto
+{
+    public int ItemId { get; set; }
+    public int PartId { get; set; }
+    public string PartName { get; set; } = string.Empty;
+    public int Quantity { get; set; }
+    public decimal UnitPriceAtSale { get; set; }
+    public decimal LineTotal => Quantity * UnitPriceAtSale;
+}

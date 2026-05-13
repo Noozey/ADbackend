@@ -20,6 +20,9 @@ public class Part
     public int StockQuantity { get; set; }
 
     [MaxLength(50)]
+    public string? Category { get; set; }
+
+    [MaxLength(50)]
     public string? PartNumber { get; set; }
 
     public string? ImageUrl { get; set; }
