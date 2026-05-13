@@ -3,6 +3,8 @@ namespace Backend.Application.DTOs;
 public class CreateSaleInvoiceDto
 {
     public string CustomerId { get; set; } = string.Empty;
+    public string PaymentStatus { get; set; } = "Paid";
+    public DateTime? DueDate { get; set; }
     public List<CreateSaleInvoiceItemDto> Items { get; set; } = new();
 }
 
@@ -20,9 +22,11 @@ public class SaleInvoiceResponseDto
     public string StaffId { get; set; } = string.Empty;
     public string StaffName { get; set; } = string.Empty;
     public DateTime SaleDate { get; set; }
+    public DateTime DueDate { get; set; }
     public decimal Subtotal { get; set; }
     public decimal DiscountAmount { get; set; }
     public decimal TotalAmount { get; set; }
+    public string PaymentStatus { get; set; } = string.Empty;
     public List<SaleInvoiceItemResponseDto> Items { get; set; } = new();
 }
 
