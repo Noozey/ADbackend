@@ -33,7 +33,7 @@ public class SaleInvoicesController(ISaleInvoiceService saleInvoiceService) : Co
     }
 
     [HttpGet("customer/{customerId}")]
-    public async Task<IActionResult> GetByCustomerId(int customerId)
+    public async Task<IActionResult> GetByCustomerId(string customerId)
     {
         var invoices = await saleInvoiceService.GetByCustomerIdAsync(customerId);
         return Ok(invoices);

@@ -1,37 +1,49 @@
-﻿using Backend.Application.Interfaces;
-using Backend.Domain.Constants;
+﻿using Backend.Domain.Constants;
 using Backend.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = PolicyNames.StaffOrAdmin)]
-public class CustomersController(ICustomerRepository customerRepository) : ControllerBase
+public class CustomersController(UserManager<User> userManager) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
-        var customers = await customerRepository.FindAllAsync();
+        var customers = await userManager.GetUsersInRoleAsync(Roles.Customer);
         return Ok(customers);
     }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
+    public async Task<IActionResult> GetById(string id)
     {
-        var customer = await customerRepository.GetByIdAsync(id);
-        return customer == null ? NotFound() : Ok(customer);
+        var user = await userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+
+        var roles = await userManager.GetRolesAsync(user);
+        if (!roles.Contains(Roles.Customer)) return NotFound();
+
+        return Ok(user);
     }
 
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] string term)
     {
-        if (string.IsNullOrWhiteSpace(term))
-            return Ok(await customerRepository.FindAllAsync());
+        var allCustomers = await userManager.GetUsersInRoleAsync(Roles.Customer);
 
-        var customers = await customerRepository.SearchCustomersAsync(term);
-        return Ok(customers);
+        if (string.IsNullOrWhiteSpace(term))
+            return Ok(allCustomers);
+
+        var filtered = allCustomers
+            .Where(u => u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+                     || (u.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false))
+            .ToList();
+
+        return Ok(filtered);
     }
 }

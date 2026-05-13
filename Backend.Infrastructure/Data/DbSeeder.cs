@@ -25,16 +25,6 @@ public static class DbSeeder
         await EnsureUserAsync(userManager, "staff@example.com", "Staff User", "Staff#12345", Roles.Staff);
         await EnsureUserAsync(userManager, "customer@example.com", "Customer User", "Customer#12345", Roles.Customer);
 
-        // Seed customer records (non-Identity entity for sales)
-        if (!context.Customers.Any())
-        {
-            context.Customers.AddRange(
-                new Customer { Name = "Alice Johnson", Email = "alice@example.com", Phone = "555-0101", Address = "123 Oak St" },
-                new Customer { Name = "Bob Williams", Email = "bob@example.com", Phone = "555-0102", Address = "456 Elm St" },
-                new Customer { Name = "Carol Martinez", Email = "carol@example.com", Phone = "555-0103", Address = "789 Pine St" }
-            );
-        }
-
         // Seed parts with stock
         if (!context.Parts.Any())
         {
