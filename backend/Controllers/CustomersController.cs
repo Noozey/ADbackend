@@ -16,7 +16,15 @@ public class CustomersController(UserManager<User> userManager) : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var customers = await userManager.GetUsersInRoleAsync(Roles.Customer);
-        return Ok(customers);
+        var result = customers.Select(c => new
+        {
+            customerId = c.Id,
+            name = c.FullName,
+            email = c.Email,
+            phone = c.PhoneNumber,
+            address = c.Address
+        });
+        return Ok(result);
     }
 
     [HttpGet("{id}")]
@@ -28,7 +36,14 @@ public class CustomersController(UserManager<User> userManager) : ControllerBase
         var roles = await userManager.GetRolesAsync(user);
         if (!roles.Contains(Roles.Customer)) return NotFound();
 
-        return Ok(user);
+        return Ok(new
+        {
+            customerId = user.Id,
+            name = user.FullName,
+            email = user.Email,
+            phone = user.PhoneNumber,
+            address = user.Address
+        });
     }
 
     [HttpGet("search")]
@@ -36,14 +51,21 @@ public class CustomersController(UserManager<User> userManager) : ControllerBase
     {
         var allCustomers = await userManager.GetUsersInRoleAsync(Roles.Customer);
 
-        if (string.IsNullOrWhiteSpace(term))
-            return Ok(allCustomers);
+        var filtered = string.IsNullOrWhiteSpace(term)
+            ? allCustomers
+            : allCustomers
+                .Where(u => u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
+                         || (u.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false))
+                .ToList();
 
-        var filtered = allCustomers
-            .Where(u => u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
-                     || (u.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false))
-            .ToList();
-
-        return Ok(filtered);
+        var result = filtered.Select(c => new
+        {
+            customerId = c.Id,
+            name = c.FullName,
+            email = c.Email,
+            phone = c.PhoneNumber,
+            address = c.Address
+        });
+        return Ok(result);
     }
 }
