@@ -38,23 +38,3 @@ public class AuthController(IAuthService authService, ICurrentUserService curren
         });
     }
 }
-
-[ApiController]
-[Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.AdminOnly)]
-public class RoleManagementController(IAuthService authService) : ControllerBase
-{
-    [HttpPost("assign")]
-    public async Task<IActionResult> AssignRole(Guid userId, string role)
-    {
-        var result = await authService.AssignRoleAsync(userId, role);
-        return result ? Ok(new { message = "Role assigned successfully" }) : BadRequest(new { message = "Failed to assign role" });
-    }
-
-    [HttpGet("users/{userId}/roles")]
-    public async Task<IActionResult> GetUserRoles(Guid userId)
-    {
-        var roles = await authService.GetUserRolesAsync(userId);
-        return Ok(roles);
-    }
-}

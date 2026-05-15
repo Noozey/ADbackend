@@ -20,5 +20,6 @@ public interface IRepositoryBase<T>
 
 public interface IPartsRepository : IRepositoryBase<Part>
 {
+    Task<IEnumerable<Part>> GetByIdsAsync(IEnumerable<int> ids);
 }
 
