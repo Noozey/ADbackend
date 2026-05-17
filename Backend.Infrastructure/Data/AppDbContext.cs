@@ -14,6 +14,9 @@ public class AppDbContext : IdentityDbContext<User>
     public DbSet<SalesInvoice> SalesInvoices { get; set; }
     public DbSet<SalesItem> SalesItems { get; set; }
 
+    public DbSet<Vehicle> Vehicles { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
+
     public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
