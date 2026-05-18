@@ -35,6 +35,7 @@ namespace Backend.Infrastructure.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("CustomerId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -48,11 +49,13 @@ namespace Backend.Infrastructure.Migrations
 
                     b.Property<int>("VehicleId")
                         .HasColumnType("integer");
+
                     b.HasKey("AppointmentId");
 
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("VehicleId");
+
                     b.ToTable("Appointments");
                 });
 
@@ -398,7 +401,7 @@ namespace Backend.Infrastructure.Migrations
 
                     b.HasKey("VendorId");
 
-                    b.ToTable("Vendor");
+                    b.ToTable("Vendors");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

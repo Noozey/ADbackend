@@ -88,6 +88,9 @@ public static class DependencyInjection
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IPartRequestRepository, PartRequestRepository>();
         services.AddScoped<ICustomerHistoryService, CustomerHistoryService>();
+        services.AddScoped<IVendorRepository, VendorRepository>();
+        services.AddScoped<IVendorService, VendorService>();
+        services.AddScoped<IStaffCustomerService, StaffCustomerService>();
         services.AddLogging();
 
         return services;
