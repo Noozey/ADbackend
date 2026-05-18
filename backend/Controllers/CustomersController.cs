@@ -1,4 +1,5 @@
 ﻿using Backend.Domain.Constants;
+using Backend.Application.Interfaces;
 using Backend.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -10,7 +11,10 @@ namespace Backend.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 [Authorize(Policy = PolicyNames.StaffOrAdmin)]
-public class CustomersController(UserManager<User> userManager) : ControllerBase
+public class CustomersController(
+    UserManager<User> userManager,
+    ICustomerHistoryService customerHistoryService,
+    IVehicleRepository vehicleRepository) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll()
@@ -46,16 +50,52 @@ public class CustomersController(UserManager<User> userManager) : ControllerBase
         });
     }
 
+    [HttpGet("{id}/overview")]
+    public async Task<IActionResult> GetOverview(string id)
+    {
+        var user = await userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+
+        var roles = await userManager.GetRolesAsync(user);
+        if (!roles.Contains(Roles.Customer)) return NotFound();
+
+        var overview = await customerHistoryService.GetOverviewAsync(id);
+        return Ok(overview);
+    }
+
+    [HttpGet("{id}/history")]
+    public async Task<IActionResult> GetHistory(string id)
+    {
+        var user = await userManager.FindByIdAsync(id);
+        if (user == null) return NotFound();
+
+        var roles = await userManager.GetRolesAsync(user);
+        if (!roles.Contains(Roles.Customer)) return NotFound();
+
+        var history = await customerHistoryService.GetHistoryAsync(id);
+        return Ok(history);
+    }
+
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] string term)
     {
         var allCustomers = await userManager.GetUsersInRoleAsync(Roles.Customer);
 
+        var vehicleCustomerIds = string.IsNullOrWhiteSpace(term)
+            ? new HashSet<string>()
+            : vehicleRepository
+                .FindByCondition(v => v.VehicleNumber.Contains(term))
+                .Select(v => v.CustomerId)
+                .ToHashSet();
+
         var filtered = string.IsNullOrWhiteSpace(term)
             ? allCustomers
             : allCustomers
                 .Where(u => u.FullName.Contains(term, StringComparison.OrdinalIgnoreCase)
-                         || (u.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false))
+                         || (u.Email?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                         || (u.PhoneNumber?.Contains(term, StringComparison.OrdinalIgnoreCase) ?? false)
+                         || u.Id.Contains(term, StringComparison.OrdinalIgnoreCase)
+                         || vehicleCustomerIds.Contains(u.Id))
                 .ToList();
 
         var result = filtered.Select(c => new
