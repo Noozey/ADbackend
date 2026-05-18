@@ -7,16 +7,16 @@ namespace Backend.Application.Services;
 
 public class VehicleService : IVehicleService
 {
-    private readonly ICustomerRepository _repository;
+    private readonly IVehicleRepository _repository;
     private readonly ILogger<VehicleService> _logger;
 
-    public VehicleService(ICustomerRepository repository, ILogger<VehicleService> logger)
+    public VehicleService(IVehicleRepository repository, ILogger<VehicleService> logger)
     {
         _repository = repository;
         _logger = logger;
     }
 
-    public async Task<VehicleResponseDto> AddAsync(string customerId, CreateVehicleDto dto)
+    public async Task<VehicleDto> AddAsync(string customerId, CreateVehicleDto dto)
     {
         var vehicle = new Vehicle
         {
@@ -27,30 +27,31 @@ public class VehicleService : IVehicleService
             Mileage = dto.Mileage
         };
 
-        var created = await _repository.AddVehicleAsync(vehicle);
-        _logger.LogInformation("Vehicle {VehicleId} added for customer {CustomerId}", created.VehicleId, customerId);
+        _repository.Create(vehicle);
+        await _repository.SaveChangesAsync();
+        _logger.LogInformation("Vehicle {VehicleId} added for customer {CustomerId}", vehicle.VehicleId, customerId);
 
-        return MapVehicle(created);
+        return MapVehicle(vehicle);
     }
 
-    public async Task<List<VehicleResponseDto>> GetByCustomerAsync(string customerId)
+    public async Task<List<VehicleDto>> GetByCustomerAsync(string customerId)
     {
-        var vehicles = await _repository.GetVehiclesByCustomerAsync(customerId);
+        var vehicles = await _repository.GetByCustomerIdAsync(customerId);
         return vehicles.Select(MapVehicle).ToList();
     }
 
     public async Task DeleteAsync(int id, string customerId)
     {
-        var vehicle = await _repository.GetVehicleByIdAsync(id);
+        var vehicle = await _repository.GetByIdAsync(id);
         if (vehicle == null || vehicle.CustomerId != customerId)
             return;
 
-        _repository.DeleteVehicle(vehicle);
+        _repository.Delete(vehicle);
         await _repository.SaveChangesAsync();
         _logger.LogInformation("Vehicle {VehicleId} deleted by customer {CustomerId}", id, customerId);
     }
 
-    private static VehicleResponseDto MapVehicle(Vehicle v) => new()
+    private static VehicleDto MapVehicle(Vehicle v) => new()
     {
         VehicleId = v.VehicleId,
         VehicleNumber = v.VehicleNumber,

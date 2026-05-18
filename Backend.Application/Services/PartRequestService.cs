@@ -7,10 +7,10 @@ namespace Backend.Application.Services;
 
 public class PartRequestService : IPartRequestService
 {
-    private readonly ICustomerRepository _repository;
+    private readonly IPartRequestRepository _repository;
     private readonly ILogger<PartRequestService> _logger;
 
-    public PartRequestService(ICustomerRepository repository, ILogger<PartRequestService> logger)
+    public PartRequestService(IPartRequestRepository repository, ILogger<PartRequestService> logger)
     {
         _repository = repository;
         _logger = logger;

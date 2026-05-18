@@ -45,9 +45,27 @@ public class AppointmentRepository : IAppointmentRepository
     public async Task<List<Appointment>> GetByCustomerIdAsync(string customerId)
     {
         return await _context.Set<Appointment>()
+            .Include(a => a.Vehicle)
             .Where(a => a.CustomerId == customerId)
             .OrderByDescending(a => a.AppointmentDate)
             .ToListAsync();
+    }
+
+    public async Task<List<Appointment>> GetAllWithDetailsAsync()
+    {
+        return await _context.Set<Appointment>()
+            .Include(a => a.Customer)
+            .Include(a => a.Vehicle)
+            .OrderByDescending(a => a.AppointmentDate)
+            .ToListAsync();
+    }
+
+    public async Task<Appointment?> GetByIdWithDetailsAsync(int id)
+    {
+        return await _context.Set<Appointment>()
+            .Include(a => a.Customer)
+            .Include(a => a.Vehicle)
+            .FirstOrDefaultAsync(a => a.AppointmentId == id);
     }
 
     public void Create(Appointment entity)

@@ -16,7 +16,7 @@ public class VehiclesController(
 {
     [HttpPost]
     [Authorize(Policy = PolicyNames.CustomerOnly)]
-    public async Task<ActionResult<VehicleResponseDto>> Create([FromBody] CreateVehicleDto dto)
+    public async Task<ActionResult<VehicleDto>> Create([FromBody] CreateVehicleDto dto)
     {
         var result = await vehicleService.AddAsync(currentUser.UserId!, dto);
         return CreatedAtAction(nameof(GetMine), null, result);
@@ -24,7 +24,7 @@ public class VehiclesController(
 
     [HttpGet("mine")]
     [Authorize(Policy = PolicyNames.CustomerOnly)]
-    public async Task<ActionResult<List<VehicleResponseDto>>> GetMine()
+    public async Task<ActionResult<List<VehicleDto>>> GetMine()
     {
         return Ok(await vehicleService.GetByCustomerAsync(currentUser.UserId!));
     }

@@ -8,15 +8,6 @@ public class CreateVehicleDto
     public int Mileage { get; set; }
 }
 
-public class VehicleResponseDto
-{
-    public int VehicleId { get; set; }
-    public string VehicleNumber { get; set; } = string.Empty;
-    public string Make { get; set; } = string.Empty;
-    public string Model { get; set; } = string.Empty;
-    public int Mileage { get; set; }
-}
-
 public class BookAppointmentDto
 {
     public int VehicleId { get; set; }

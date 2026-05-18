@@ -7,10 +7,10 @@ namespace Backend.Application.Services;
 
 public class AppointmentService : IAppointmentService
 {
-    private readonly ICustomerRepository _repository;
+    private readonly IAppointmentRepository _repository;
     private readonly ILogger<AppointmentService> _logger;
 
-    public AppointmentService(ICustomerRepository repository, ILogger<AppointmentService> logger)
+    public AppointmentService(IAppointmentRepository repository, ILogger<AppointmentService> logger)
     {
         _repository = repository;
         _logger = logger;
@@ -27,21 +27,22 @@ public class AppointmentService : IAppointmentService
             Status = "Pending"
         };
 
-        var created = await _repository.AddAppointmentAsync(appointment);
-        _logger.LogInformation("Appointment {AppointmentId} booked for customer {CustomerId}", created.AppointmentId, customerId);
+        _repository.Create(appointment);
+        await _repository.SaveChangesAsync();
+        _logger.LogInformation("Appointment {AppointmentId} booked for customer {CustomerId}", appointment.AppointmentId, customerId);
 
-        return MapAppointment(created);
+        return MapAppointment(appointment);
     }
 
     public async Task<List<AppointmentResponseDto>> GetByCustomerAsync(string customerId)
     {
-        var appointments = await _repository.GetAppointmentsByCustomerAsync(customerId);
+        var appointments = await _repository.GetByCustomerIdAsync(customerId);
         return appointments.Select(MapAppointment).ToList();
     }
 
     public async Task<List<AppointmentResponseDto>> GetAllAsync()
     {
-        var appointments = await _repository.GetAllAppointmentsAsync();
+        var appointments = await _repository.GetAllWithDetailsAsync();
         return appointments.Select(a => new AppointmentResponseDto
         {
             AppointmentId = a.AppointmentId,
@@ -58,7 +59,7 @@ public class AppointmentService : IAppointmentService
 
     public async Task<AppointmentResponseDto> UpdateStatusAsync(int id, UpdateAppointmentStatusDto dto)
     {
-        var appointment = await _repository.GetAppointmentByIdAsync(id)
+        var appointment = await _repository.GetByIdWithDetailsAsync(id)
             ?? throw new KeyNotFoundException($"Appointment {id} not found");
 
         appointment.Status = dto.Status;
@@ -81,7 +82,7 @@ public class AppointmentService : IAppointmentService
 
     public async Task CancelAsync(int id, string customerId)
     {
-        var appointment = await _repository.GetAppointmentByIdAsync(id);
+        var appointment = await _repository.GetByIdWithDetailsAsync(id);
         if (appointment == null || appointment.CustomerId != customerId)
             return;
 

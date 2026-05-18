@@ -7,10 +7,10 @@ namespace Backend.Application.Services;
 
 public class ReviewService : IReviewService
 {
-    private readonly ICustomerRepository _repository;
+    private readonly IReviewRepository _repository;
     private readonly ILogger<ReviewService> _logger;
 
-    public ReviewService(ICustomerRepository repository, ILogger<ReviewService> logger)
+    public ReviewService(IReviewRepository repository, ILogger<ReviewService> logger)
     {
         _repository = repository;
         _logger = logger;
