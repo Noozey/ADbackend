@@ -13,8 +13,11 @@ public class AppDbContext : IdentityDbContext<User>
     public DbSet<Part> Parts { get; set; }
     public DbSet<SalesInvoice> SalesInvoices { get; set; }
     public DbSet<SalesItem> SalesItems { get; set; }
-
     public DbSet<PurchaseInvoice> PurchaseInvoices { get; set; }
+    public DbSet<Vehicle> Vehicles { get; set; }
+    public DbSet<Appointment> Appointments { get; set; }
+    public DbSet<Review> Reviews { get; set; }
+    public DbSet<PartRequest> PartRequests { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,6 +53,48 @@ public class AppDbContext : IdentityDbContext<User>
             .HasOne(si => si.Part)
             .WithMany()
             .HasForeignKey(si => si.PartId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Appointment -> Customer (FK)
+        modelBuilder.Entity<Appointment>()
+            .HasOne(a => a.Customer)
+            .WithMany()
+            .HasForeignKey(a => a.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Appointment -> Vehicle (FK)
+        modelBuilder.Entity<Appointment>()
+            .HasOne(a => a.Vehicle)
+            .WithMany()
+            .HasForeignKey(a => a.VehicleId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Review -> Customer (FK)
+        modelBuilder.Entity<Review>()
+            .HasOne(r => r.Customer)
+            .WithMany()
+            .HasForeignKey(r => r.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Review -> Appointment (FK)
+        modelBuilder.Entity<Review>()
+            .HasOne(r => r.Appointment)
+            .WithMany()
+            .HasForeignKey(r => r.AppointmentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // PartRequest -> Customer (FK)
+        modelBuilder.Entity<PartRequest>()
+            .HasOne(pr => pr.Customer)
+            .WithMany()
+            .HasForeignKey(pr => pr.CustomerId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        // Vehicle -> Customer (FK)
+        modelBuilder.Entity<Vehicle>()
+            .HasOne(v => v.Customer)
+            .WithMany()
+            .HasForeignKey(v => v.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }
