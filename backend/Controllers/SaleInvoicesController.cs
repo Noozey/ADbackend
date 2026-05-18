@@ -8,17 +8,34 @@ namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.StaffOrAdmin)]
-public class SaleInvoicesController(ISaleInvoiceService saleInvoiceService) : ControllerBase
+public class SaleInvoicesController(
+    ISaleInvoiceService saleInvoiceService,
+    ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpPost]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> Create([FromBody] CreateSaleInvoiceDto dto)
     {
         var invoice = await saleInvoiceService.CreateAsync(dto);
         return CreatedAtAction(nameof(GetById), new { id = invoice.InvoiceId }, invoice);
     }
 
+    [HttpPost("me")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> CreateMyInvoice([FromBody] CreateCustomerSaleInvoiceDto dto)
+    {
+        var customerId = currentUserService.UserId;
+        if (string.IsNullOrWhiteSpace(customerId))
+        {
+            return Unauthorized();
+        }
+
+        var invoice = await saleInvoiceService.CreateForCustomerAsync(customerId, dto);
+        return CreatedAtAction(nameof(GetById), new { id = invoice.InvoiceId }, invoice);
+    }
+
     [HttpGet]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetAll()
     {
         var invoices = await saleInvoiceService.GetAllAsync();
@@ -26,6 +43,7 @@ public class SaleInvoicesController(ISaleInvoiceService saleInvoiceService) : Co
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetById(int id)
     {
         var invoice = await saleInvoiceService.GetByIdAsync(id);
@@ -33,8 +51,23 @@ public class SaleInvoicesController(ISaleInvoiceService saleInvoiceService) : Co
     }
 
     [HttpGet("customer/{customerId}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetByCustomerId(string customerId)
     {
+        var invoices = await saleInvoiceService.GetByCustomerIdAsync(customerId);
+        return Ok(invoices);
+    }
+
+    [HttpGet("me")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> GetMyInvoices()
+    {
+        var customerId = currentUserService.UserId;
+        if (string.IsNullOrWhiteSpace(customerId))
+        {
+            return Unauthorized();
+        }
+
         var invoices = await saleInvoiceService.GetByCustomerIdAsync(customerId);
         return Ok(invoices);
     }
