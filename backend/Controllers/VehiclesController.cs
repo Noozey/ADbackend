@@ -9,10 +9,36 @@ namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.StaffOrAdmin)]
-public class VehiclesController(IVehicleRepository vehicleRepository) : ControllerBase
+public class VehiclesController(
+    IVehicleService vehicleService,
+    IVehicleRepository vehicleRepository,
+    ICurrentUserService currentUser) : ControllerBase
 {
+    [HttpPost]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<ActionResult<VehicleDto>> Create([FromBody] CreateVehicleDto dto)
+    {
+        var result = await vehicleService.AddAsync(currentUser.UserId!, dto);
+        return CreatedAtAction(nameof(GetMine), null, result);
+    }
+
+    [HttpGet("mine")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<ActionResult<List<VehicleDto>>> GetMine()
+    {
+        return Ok(await vehicleService.GetByCustomerAsync(currentUser.UserId!));
+    }
+
+    [HttpDelete("mine/{id}")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> DeleteMine(int id)
+    {
+        await vehicleService.DeleteAsync(id, currentUser.UserId!);
+        return NoContent();
+    }
+
     [HttpGet("customer/{customerId}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetByCustomerId(string customerId)
     {
         var vehicles = await vehicleRepository.GetByCustomerIdAsync(customerId);
@@ -28,7 +54,8 @@ public class VehiclesController(IVehicleRepository vehicleRepository) : Controll
     }
 
     [HttpPost("customer/{customerId}")]
-    public async Task<IActionResult> Create(string customerId, [FromBody] VehicleDto dto)
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<IActionResult> CreateForCustomer(string customerId, [FromBody] VehicleDto dto)
     {
         var vehicle = new Vehicle
         {
@@ -47,6 +74,7 @@ public class VehiclesController(IVehicleRepository vehicleRepository) : Controll
     }
 
     [HttpPut("{id}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> Update(int id, [FromBody] VehicleDto dto)
     {
         var vehicle = await vehicleRepository.GetByIdAsync(id);
@@ -65,6 +93,7 @@ public class VehiclesController(IVehicleRepository vehicleRepository) : Controll
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> Delete(int id)
     {
         var vehicle = await vehicleRepository.GetByIdAsync(id);

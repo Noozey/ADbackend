@@ -79,8 +79,14 @@ public static class DependencyInjection
         services.AddScoped<ISalesInvoiceRepository, SalesInvoiceRepository>();
         services.AddScoped<ISaleInvoiceService, SaleInvoiceService>();
         services.AddScoped<ICustomerReportService, CustomerReportService>();
+        services.AddScoped<IVehicleService, VehicleService>();
+        services.AddScoped<IAppointmentService, AppointmentService>();
+        services.AddScoped<IReviewService, ReviewService>();
+        services.AddScoped<IPartRequestService, PartRequestService>();
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+        services.AddScoped<IReviewRepository, ReviewRepository>();
+        services.AddScoped<IPartRequestRepository, PartRequestRepository>();
         services.AddScoped<ICustomerHistoryService, CustomerHistoryService>();
         services.AddLogging();
 

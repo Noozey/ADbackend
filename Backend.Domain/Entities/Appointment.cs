@@ -10,7 +10,11 @@ public class Appointment
     public string CustomerId { get; set; } = string.Empty;
     [ForeignKey("CustomerId")]
     public User? Customer { get; set; }
+    public int VehicleId { get; set; }
+    [ForeignKey("VehicleId")]
+    public Vehicle? Vehicle { get; set; }
     public DateTime AppointmentDate { get; set; }
     public string? Description { get; set; }
     public string Status { get; set; } = "Pending";
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
