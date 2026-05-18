@@ -5,10 +5,11 @@
      decimal TotalExpenses,
      decimal NetProfit,
      List<DailySummary> DailyBreakdown
- );
+      );
+
     public record DailySummary(
-        DateTime Date,
-        decimal Revenue,
-        decimal Expense
-    );
+            DateTime Date,
+            decimal Revenue,
+            decimal Expense
+        );
 }

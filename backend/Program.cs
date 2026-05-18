@@ -1,13 +1,8 @@
-using Backend.Infrastructure;
-using Backend.Infrastructure.Data;
 using Backend.Application.Interfaces;
 using Backend.Application.Services;
-using Backend.Infrastructure.Auth;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.Text;
+using Backend.Domain.Entities;
+using Backend.Infrastructure;
+using Backend.Infrastructure.Data;
 using Backend.Infrastructure.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,8 +12,9 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
-builder.Services.AddScoped<IPartsRepository ,PartsRepository>();
+builder.Services.AddScoped<IPartsRepository, PartsRepository>();
 builder.Services.AddScoped<IPartsService, PartsService>();
+builder.Services.AddScoped<IProfileService, ProfileService<User>>();
 
 var app = builder.Build();
 
