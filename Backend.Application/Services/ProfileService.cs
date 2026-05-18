@@ -1,5 +1,4 @@
-﻿using System.Linq;
-using Backend.Application.DTOs;
+﻿using Backend.Application.DTOs;
 using Backend.Application.Interfaces;
 using Backend.Domain.Entities;
 using Microsoft.AspNetCore.Identity;
@@ -21,6 +20,7 @@ public class ProfileService<TUser>(UserManager<TUser> userManager) : IProfileSer
             UserId = user.Id,
             Email = user.Email ?? string.Empty,
             PhoneNumber = user.PhoneNumber,
+            FullName = user.FullName,
         };
     }
 
