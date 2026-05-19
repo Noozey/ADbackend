@@ -27,4 +27,8 @@ public class PurchaseInvoicesController(IPurchaseInvoiceService service) : Contr
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetById(int id) =>
         await service.GetByIdAsync(id) is { } r ? Ok(r) : NotFound();
+
+    [HttpGet("vendor/{vendorId:int}")]
+    public async Task<IActionResult> GetByVendor(int vendorId) =>
+    Ok(await service.GetByVendorAsync(vendorId));
 }

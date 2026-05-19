@@ -10,4 +10,6 @@ public interface IPurchaseInvoiceRepository
     Task<Vendor?> GetVendorByIdAsync(int id);
     Task<Part?> GetPartByIdAsync(int id);
     Task SaveChangesAsync();
+
+    Task<IEnumerable<PurchaseInvoice>> GetByVendorAsync(int vendorId);
 }

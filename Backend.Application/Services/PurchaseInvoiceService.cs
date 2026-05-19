@@ -64,6 +64,9 @@ public class PurchaseInvoiceService(IPurchaseInvoiceRepository repo) : IPurchase
     public async Task<IEnumerable<PurchaseInvoiceResultDto>> GetAllAsync() =>
         (await repo.GetAllAsync()).Select(ToDto);
 
+    public async Task<IEnumerable<PurchaseInvoiceResultDto>> GetByVendorAsync(int vendorId) =>
+    (await repo.GetByVendorAsync(vendorId)).Select(ToDto);
+
     public async Task<PurchaseInvoiceResultDto?> GetByIdAsync(int id) =>
         await repo.GetByIdAsync(id) is { } p ? ToDto(p) : null;
 
