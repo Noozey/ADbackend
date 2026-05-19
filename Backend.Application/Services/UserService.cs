@@ -11,10 +11,12 @@ namespace Backend.Application.Services;
 public class UserService : IUserService
 {
     private readonly UserManager<User> _userManager;
+    private readonly RoleManager<IdentityRole> _roleManager;
 
-    public UserService(UserManager<User> userManager)
+    public UserService(UserManager<User> userManager, RoleManager<IdentityRole> roleManager)
     {
         _userManager = userManager;
+        _roleManager = roleManager;
     }
 
     public async Task<UserDto> CreateUserAsync(CreateUserDto dto)
@@ -49,13 +51,23 @@ public class UserService : IUserService
 
     public async Task<IEnumerable<UserDto>> GetAllAsync()
     {
-        var users = await _userManager.Users.ToListAsync();
+        var users = await _userManager.Users
+            .Include(u => u.Roles)
+            .ToListAsync();
 
-        var dtos = new List<UserDto>();
+        if (users.Count == 0) return [];
+
+        var roleNames = await _roleManager.Roles
+            .ToDictionaryAsync(r => r.Id, r => r.Name);
+
+        var dtos = new List<UserDto>(users.Count);
         foreach (var u in users)
         {
-            var roles = await _userManager.GetRolesAsync(u);
-            dtos.Add(await MapToDtoAsync(u, roles.ToList()));
+            var roles = u.Roles
+                .Select(r => roleNames.GetValueOrDefault(r.RoleId, "")!)
+                .Where(n => !string.IsNullOrEmpty(n))
+                .ToList();
+            dtos.Add(await MapToDtoAsync(u, roles));
         }
 
         return dtos;
