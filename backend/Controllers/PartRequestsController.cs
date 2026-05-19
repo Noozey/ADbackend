@@ -29,9 +29,9 @@ public class PartRequestsController(
 
     [HttpGet]
     [Authorize(Policy = PolicyNames.StaffOrAdmin)]
-    public async Task<ActionResult<List<PartRequestResponseDto>>> GetAll()
+    public async Task<ActionResult<List<PartRequestResponseDto>>> GetAll([FromQuery] string? status = null)
     {
-        return Ok(await partRequestService.GetAllAsync());
+        return Ok(await partRequestService.GetAllAsync(status));
     }
 
     [HttpPut("{id}/status")]
@@ -41,6 +41,36 @@ public class PartRequestsController(
         try
         {
             var result = await partRequestService.UpdateStatusAsync(id, dto);
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/approve")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<ActionResult<PartRequestResponseDto>> Approve(int id)
+    {
+        try
+        {
+            var result = await partRequestService.UpdateStatusAsync(id, new UpdatePartRequestStatusDto { Status = "Approved" });
+            return Ok(result);
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound();
+        }
+    }
+
+    [HttpPost("{id}/reject")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<ActionResult<PartRequestResponseDto>> Reject(int id)
+    {
+        try
+        {
+            var result = await partRequestService.UpdateStatusAsync(id, new UpdatePartRequestStatusDto { Status = "Rejected" });
             return Ok(result);
         }
         catch (KeyNotFoundException)

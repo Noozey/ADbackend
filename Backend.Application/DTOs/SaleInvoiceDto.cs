@@ -37,6 +37,20 @@ public class SaleInvoiceResponseDto
     public List<SaleInvoiceItemResponseDto> Items { get; set; } = new();
 }
 
+public class PagedSaleInvoiceResponseDto
+{
+    public List<SaleInvoiceResponseDto> Items { get; set; } = new();
+    public int Page { get; set; }
+    public int PageSize { get; set; }
+    public int TotalCount { get; set; }
+    public int TotalPages { get; set; }
+}
+
+public class UpdateSaleInvoicePaymentStatusDto
+{
+    public string PaymentStatus { get; set; } = string.Empty;
+}
+
 public class SaleInvoiceItemResponseDto
 {
     public int ItemId { get; set; }
