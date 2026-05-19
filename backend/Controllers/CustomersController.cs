@@ -11,7 +11,6 @@ namespace Backend.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.StaffOrAdmin)]
 public class CustomersController(
     UserManager<User> userManager,
     ICustomerHistoryService customerHistoryService,
@@ -20,6 +19,7 @@ public class CustomersController(
     ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetAll()
     {
         var customers = await userManager.GetUsersInRoleAsync(Roles.Customer);
@@ -35,6 +35,7 @@ public class CustomersController(
     }
 
     [HttpGet("{id}")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetById(string id)
     {
         var user = await userManager.FindByIdAsync(id);
@@ -54,6 +55,7 @@ public class CustomersController(
     }
 
     [HttpGet("{id}/overview")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetOverview(string id)
     {
         var user = await userManager.FindByIdAsync(id);
@@ -67,6 +69,7 @@ public class CustomersController(
     }
 
     [HttpGet("{id}/history")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> GetHistory(string id)
     {
         var user = await userManager.FindByIdAsync(id);
@@ -94,6 +97,7 @@ public class CustomersController(
     }
 
     [HttpGet("search")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> Search([FromQuery] string term)
     {
         var allCustomers = await userManager.GetUsersInRoleAsync(Roles.Customer);
