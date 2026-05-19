@@ -43,7 +43,7 @@ public class SaleInvoicesController(
     }
 
     [HttpGet("{id}")]
-    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+
     public async Task<IActionResult> GetById(int id)
     {
         var invoice = await saleInvoiceService.GetByIdAsync(id);
