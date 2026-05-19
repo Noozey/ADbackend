@@ -16,6 +16,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddScoped<IPartsRepository, PartsRepository>();
 builder.Services.AddScoped<IPartsService, PartsService>();
 builder.Services.AddScoped<IProfileService, ProfileService<User>>();
+builder.Services.AddScoped<IVendorService, VendorService>();
+builder.Services.AddScoped<VendorService>();
 
 var app = builder.Build();
 

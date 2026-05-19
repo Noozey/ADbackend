@@ -6,9 +6,7 @@ namespace Backend.Infrastructure.Data;
 
 public class AppDbContext : IdentityDbContext<User>
 {
-    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
-    {
-    }
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
     public DbSet<Part> Parts { get; set; }
     public DbSet<SalesInvoice> SalesInvoices { get; set; }
@@ -24,6 +22,7 @@ public class AppDbContext : IdentityDbContext<User>
     {
         base.OnModelCreating(modelBuilder);
 
+        modelBuilder.Entity<Vendor>().ToTable("Vendor", schema: "public");
         // Explicitly configure User->Roles to use the CLR navigation property
         // (IdentityDbContext sets up a shadow navigation; this resolves ambiguity)
         modelBuilder.Entity<User>()
@@ -36,70 +35,60 @@ public class AppDbContext : IdentityDbContext<User>
             .Property(p => p.Price)
             .HasColumnType("decimal(18,2)");
 
-        // SalesInvoice -> Customer (FK)
         modelBuilder.Entity<SalesInvoice>()
             .HasOne(si => si.Customer)
             .WithMany()
             .HasForeignKey(si => si.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // SalesInvoice -> Staff/User (FK)
         modelBuilder.Entity<SalesInvoice>()
             .HasOne(si => si.Staff)
             .WithMany()
             .HasForeignKey(si => si.StaffId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // SalesItem -> SalesInvoice (FK)
         modelBuilder.Entity<SalesItem>()
             .HasOne(si => si.Invoice)
             .WithMany(i => i.Items)
             .HasForeignKey(si => si.InvoiceId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // SalesItem -> Part (FK)
         modelBuilder.Entity<SalesItem>()
             .HasOne(si => si.Part)
             .WithMany()
             .HasForeignKey(si => si.PartId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Appointment -> Customer (FK)
         modelBuilder.Entity<Appointment>()
             .HasOne(a => a.Customer)
             .WithMany()
             .HasForeignKey(a => a.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Appointment -> Vehicle (FK)
         modelBuilder.Entity<Appointment>()
             .HasOne(a => a.Vehicle)
             .WithMany()
             .HasForeignKey(a => a.VehicleId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Review -> Customer (FK)
         modelBuilder.Entity<Review>()
             .HasOne(r => r.Customer)
             .WithMany()
             .HasForeignKey(r => r.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Review -> Appointment (FK)
         modelBuilder.Entity<Review>()
             .HasOne(r => r.Appointment)
             .WithMany()
             .HasForeignKey(r => r.AppointmentId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // PartRequest -> Customer (FK)
         modelBuilder.Entity<PartRequest>()
             .HasOne(pr => pr.Customer)
             .WithMany()
             .HasForeignKey(pr => pr.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // Vehicle -> Customer (FK)
         modelBuilder.Entity<Vehicle>()
             .HasOne(v => v.Customer)
             .WithMany()

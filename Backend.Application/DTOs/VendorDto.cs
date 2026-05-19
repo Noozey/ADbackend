@@ -12,9 +12,13 @@ public class VendorDto
 public class CreateVendorDto
 {
     [Required]
-    [StringLength(200)]
     public string Name { get; set; } = string.Empty;
+    public string? ContactEmail { get; set; }
+}
 
-    [EmailAddress]
+public class UpdateVendorDto
+{
+    [Required]
+    public string Name { get; set; } = string.Empty;
     public string? ContactEmail { get; set; }
 }

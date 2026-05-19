@@ -5,70 +5,37 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Infrastructure.Repositories;
 
-public class VendorRepository : IVendorRepository
+public class VendorRepository(AppDbContext db) : IVendorRepository
 {
-    private readonly AppDbContext _context;
+    public async Task<IEnumerable<Vendor>> GetAllAsync() =>
+        await db.Vendors.ToListAsync();
 
-    public VendorRepository(AppDbContext context)
+    public async Task<Vendor?> GetByIdAsync(int id) =>
+        await db.Vendors.FindAsync(id);
+
+    public async Task<Vendor> CreateAsync(Vendor vendor)
     {
-        _context = context;
+        db.Vendors.Add(vendor);
+        await db.SaveChangesAsync();
+        return vendor;
     }
 
-    public IQueryable<Vendor> FindAll(bool trackChanges = false)
+    public async Task<Vendor?> UpdateAsync(int id, Vendor vendor)
     {
-        return trackChanges ? _context.Set<Vendor>() : _context.Set<Vendor>().AsNoTracking();
+        var existing = await db.Vendors.FindAsync(id);
+        if (existing is null) return null;
+        existing.Name = vendor.Name;
+        existing.ContactEmail = vendor.ContactEmail;
+        await db.SaveChangesAsync();
+        return existing;
     }
 
-    public Task<List<Vendor>> FindAllAsync(bool trackChanges = false)
+    public async Task<bool> DeleteAsync(int id)
     {
-        var query = trackChanges ? _context.Set<Vendor>() : _context.Set<Vendor>().AsNoTracking();
-        return query.ToListAsync();
-    }
-
-    public IQueryable<Vendor> FindByCondition(System.Linq.Expressions.Expression<Func<Vendor, bool>> expression, bool trackChanges = false)
-    {
-        return trackChanges
-            ? _context.Set<Vendor>().Where(expression)
-            : _context.Set<Vendor>().AsNoTracking().Where(expression);
-    }
-
-    public Vendor? GetById(int id)
-    {
-        return _context.Set<Vendor>().Find(id);
-    }
-
-    public Task<Vendor?> GetByIdAsync(int id)
-    {
-        return _context.Set<Vendor>().FindAsync(id).AsTask();
-    }
-
-    public void Create(Vendor entity)
-    {
-        _context.Set<Vendor>().Add(entity);
-    }
-
-    public void Update(Vendor entity)
-    {
-        _context.Set<Vendor>().Update(entity);
-    }
-
-    public void Delete(Vendor entity)
-    {
-        _context.Set<Vendor>().Remove(entity);
-    }
-
-    public Task SaveChangesAsync()
-    {
-        return _context.SaveChangesAsync();
-    }
-
-    public void AddRange(IEnumerable<Vendor> entities)
-    {
-        _context.Set<Vendor>().AddRange(entities);
-    }
-
-    public void DeleteRange(IEnumerable<Vendor> entities)
-    {
-        _context.Set<Vendor>().RemoveRange(entities);
+        var existing = await db.Vendors.FindAsync(id);
+        if (existing is null) return false;
+        db.Vendors.Remove(existing);
+        await db.SaveChangesAsync();
+        return true;
     }
 }
