@@ -74,7 +74,6 @@ public class VehiclesController(
     }
 
     [HttpPut("{id}")]
-    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
     public async Task<IActionResult> Update(int id, [FromBody] VehicleDto dto)
     {
         var vehicle = await vehicleRepository.GetByIdAsync(id);
@@ -93,7 +92,7 @@ public class VehiclesController(
     }
 
     [HttpDelete("{id}")]
-    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+
     public async Task<IActionResult> Delete(int id)
     {
         var vehicle = await vehicleRepository.GetByIdAsync(id);

@@ -20,6 +20,7 @@ builder.Services.AddScoped<IVendorService, VendorService>();
 builder.Services.AddScoped<VendorService>();
 builder.Services.AddScoped<IPurchaseInvoiceRepository, PurchaseInvoiceRepository>();
 builder.Services.AddScoped<IPurchaseInvoiceService, PurchaseInvoiceService>();
+builder.Services.AddHostedService<OverdueInvoiceEmailJob>();
 
 var app = builder.Build();
 
