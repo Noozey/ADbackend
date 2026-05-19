@@ -42,6 +42,33 @@ public class SaleInvoicesController(
         return Ok(invoices);
     }
 
+    [HttpGet("paged")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<IActionResult> GetPaged([FromQuery] int page = 1, [FromQuery] int pageSize = 10)
+    {
+        var invoices = await saleInvoiceService.GetPagedAsync(page, pageSize);
+        return Ok(invoices);
+    }
+
+    [HttpPut("{id}/payment-status")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<IActionResult> UpdatePaymentStatus(int id, [FromBody] UpdateSaleInvoicePaymentStatusDto dto)
+    {
+        try
+        {
+            var invoice = await saleInvoiceService.UpdatePaymentStatusAsync(id, dto.PaymentStatus);
+            return Ok(invoice);
+        }
+        catch (Backend.Application.Exceptions.NotFoundException)
+        {
+            return NotFound();
+        }
+        catch (Backend.Application.Exceptions.BadRequestException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
     [HttpGet("{id}")]
 
     public async Task<IActionResult> GetById(int id)
