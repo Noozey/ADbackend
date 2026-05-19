@@ -1,15 +1,14 @@
 ﻿using Backend.Application.DTOs;
 using Backend.Application.Interfaces;
 using Backend.Domain.Entities;
-using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Application.Services;
 
-public class PurchaseInvoiceService(AppDbContext db) : IPurchaseInvoiceService
+public class PurchaseInvoiceService(IPurchaseInvoiceRepository repo) : IPurchaseInvoiceService
 {
     public async Task<PurchaseInvoiceResultDto> CreateAsync(CreatePurchaseInvoiceDto dto, string adminId)
     {
-        var vendor = await db.Vendors.FindAsync(dto.VendorId)
+        var vendor = await repo.GetVendorByIdAsync(dto.VendorId)
             ?? throw new Exception($"Vendor {dto.VendorId} not found");
 
         var invoice = new PurchaseInvoice
@@ -24,13 +23,12 @@ public class PurchaseInvoiceService(AppDbContext db) : IPurchaseInvoiceService
 
         foreach (var item in dto.Items)
         {
-            var part = await db.Parts.FindAsync(item.PartId)
+            var part = await repo.GetPartByIdAsync(item.PartId)
                 ?? throw new Exception($"Part {item.PartId} not found");
 
             var lineTotal = item.UnitPrice * item.Quantity;
             total += lineTotal;
 
-            // Increase stock
             part.StockQuantity += item.Quantity;
 
             invoice.Items.Add(new PurchaseInvoiceItem
@@ -51,8 +49,7 @@ public class PurchaseInvoiceService(AppDbContext db) : IPurchaseInvoiceService
         }
 
         invoice.TotalAmount = total;
-        db.PurchaseInvoices.Add(invoice);
-        await db.SaveChangesAsync();
+        await repo.CreateAsync(invoice);
 
         return new PurchaseInvoiceResultDto
         {
@@ -65,41 +62,23 @@ public class PurchaseInvoiceService(AppDbContext db) : IPurchaseInvoiceService
     }
 
     public async Task<IEnumerable<PurchaseInvoiceResultDto>> GetAllAsync() =>
-        await db.PurchaseInvoices
-            .Include(p => p.Vendor)
-            .Include(p => p.Items).ThenInclude(i => i.Part)
-            .Select(p => new PurchaseInvoiceResultDto
-            {
-                PurchaseInvoiceId = p.PurchaseInvoiceId,
-                VendorName = p.Vendor!.Name,
-                PurchaseDate = p.PurchaseDate,
-                TotalAmount = p.TotalAmount,
-                Items = p.Items.Select(i => new PurchaseInvoiceItemResultDto
-                {
-                    PartName = i.Part!.Name,
-                    Quantity = i.Quantity,
-                    UnitPrice = i.UnitPrice,
-                    LineTotal = i.LineTotal,
-                }).ToList(),
-            }).ToListAsync();
+        (await repo.GetAllAsync()).Select(ToDto);
 
     public async Task<PurchaseInvoiceResultDto?> GetByIdAsync(int id) =>
-        await db.PurchaseInvoices
-            .Include(p => p.Vendor)
-            .Include(p => p.Items).ThenInclude(i => i.Part)
-            .Where(p => p.PurchaseInvoiceId == id)
-            .Select(p => new PurchaseInvoiceResultDto
-            {
-                PurchaseInvoiceId = p.PurchaseInvoiceId,
-                VendorName = p.Vendor!.Name,
-                PurchaseDate = p.PurchaseDate,
-                TotalAmount = p.TotalAmount,
-                Items = p.Items.Select(i => new PurchaseInvoiceItemResultDto
-                {
-                    PartName = i.Part!.Name,
-                    Quantity = i.Quantity,
-                    UnitPrice = i.UnitPrice,
-                    LineTotal = i.LineTotal,
-                }).ToList(),
-            }).FirstOrDefaultAsync();
+        await repo.GetByIdAsync(id) is { } p ? ToDto(p) : null;
+
+    private static PurchaseInvoiceResultDto ToDto(PurchaseInvoice p) => new()
+    {
+        PurchaseInvoiceId = p.PurchaseInvoiceId,
+        VendorName = p.Vendor!.Name,
+        PurchaseDate = p.PurchaseDate,
+        TotalAmount = p.TotalAmount,
+        Items = p.Items.Select(i => new PurchaseInvoiceItemResultDto
+        {
+            PartName = i.Part!.Name,
+            Quantity = i.Quantity,
+            UnitPrice = i.UnitPrice,
+            LineTotal = i.LineTotal,
+        }).ToList(),
+    };
 }

@@ -17,6 +17,7 @@ public class AppDbContext : IdentityDbContext<User>
     public DbSet<Review> Reviews { get; set; }
     public DbSet<PartRequest> PartRequests { get; set; }
     public DbSet<Vendor> Vendors { get; set; }
+    public DbSet<PurchaseInvoiceItem> PurchaseInvoiceItems { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -94,5 +95,17 @@ public class AppDbContext : IdentityDbContext<User>
             .WithMany()
             .HasForeignKey(v => v.CustomerId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .HasOne(i => i.PurchaseInvoice)
+            .WithMany(p => p.Items)
+            .HasForeignKey(i => i.PurchaseInvoiceId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<PurchaseInvoiceItem>()
+            .HasOne(i => i.Part)
+            .WithMany()
+            .HasForeignKey(i => i.PartId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
