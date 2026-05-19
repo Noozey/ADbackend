@@ -9,4 +9,6 @@ public class User : IdentityUser
     public bool IsActive { get; set; } = true;
     public string? Address { get; set; }
     public DateTime RegisteredAt { get; set; } = DateTime.UtcNow;
+
+    public ICollection<IdentityUserRole<string>> Roles { get; set; } = new List<IdentityUserRole<string>>();
 }

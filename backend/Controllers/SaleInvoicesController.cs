@@ -58,6 +58,13 @@ public class SaleInvoicesController(
         return Ok(invoices);
     }
 
+    [HttpPost("{id}/email")]
+    public async Task<IActionResult> SendEmail(int id)
+    {
+        await saleInvoiceService.SendInvoiceEmailAsync(id);
+        return Ok(new { message = "Invoice emailed successfully." });
+    }
+
     [HttpGet("me")]
     [Authorize(Policy = PolicyNames.CustomerOnly)]
     public async Task<IActionResult> GetMyInvoices()

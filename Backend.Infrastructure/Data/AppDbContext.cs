@@ -23,6 +23,13 @@ public class AppDbContext : IdentityDbContext<User>
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<Vendor>().ToTable("Vendor", schema: "public");
+        // Explicitly configure User->Roles to use the CLR navigation property
+        // (IdentityDbContext sets up a shadow navigation; this resolves ambiguity)
+        modelBuilder.Entity<User>()
+            .HasMany(u => u.Roles)
+            .WithOne()
+            .HasForeignKey(ur => ur.UserId)
+            .IsRequired();
 
         modelBuilder.Entity<Part>()
             .Property(p => p.Price)

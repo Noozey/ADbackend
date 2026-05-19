@@ -1,6 +1,7 @@
 using System.Text;
 using Backend.Application.Interfaces;
 using Backend.Application.Services;
+using Backend.Application.Settings;
 using Backend.Domain.Constants;
 using Backend.Domain.Entities;
 using Backend.Infrastructure.Auth;
@@ -88,6 +89,8 @@ public static class DependencyInjection
         services.AddScoped<IReviewRepository, ReviewRepository>();
         services.AddScoped<IPartRequestRepository, PartRequestRepository>();
         services.AddScoped<ICustomerHistoryService, CustomerHistoryService>();
+        services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
+        services.AddScoped<IEmailService, Services.EmailService>();
         services.AddScoped<IVendorRepository, VendorRepository>();
         services.AddScoped<IVendorService, VendorService>();
         services.AddScoped<IStaffCustomerService, StaffCustomerService>();

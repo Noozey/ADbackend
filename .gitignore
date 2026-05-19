@@ -78,3 +78,4 @@ out/
 ## Logs
 *.log
 logs/
+backend/appsettings.json
