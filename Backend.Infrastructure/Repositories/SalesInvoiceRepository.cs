@@ -74,6 +74,25 @@ public class SalesInvoiceRepository : ISalesInvoiceRepository
             .ToListAsync();
     }
 
+    public async Task<int> CountAllAsync()
+    {
+        return await _context.SalesInvoices.CountAsync();
+    }
+
+    public async Task<List<SalesInvoice>> GetPagedWithDetailsAsync(int page, int pageSize)
+    {
+        var skip = (Math.Max(page, 1) - 1) * Math.Clamp(pageSize, 1, 100);
+        return await _context.SalesInvoices
+            .Include(i => i.Customer)
+            .Include(i => i.Staff)
+            .Include(i => i.Items)
+                .ThenInclude(si => si.Part)
+            .OrderByDescending(i => i.SaleDate)
+            .Skip(skip)
+            .Take(Math.Clamp(pageSize, 1, 100))
+            .ToListAsync();
+    }
+
     public async Task<SalesInvoice?> GetByIdWithDetailsAsync(int id)
     {
         return await _context.SalesInvoices
@@ -154,4 +173,5 @@ public class SalesInvoiceRepository : ISalesInvoiceRepository
     {
         _context.SalesInvoices.RemoveRange(entities);
     }
+
 }
