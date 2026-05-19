@@ -38,10 +38,10 @@ namespace Backend.Controllers
                 .ToListAsync();
 
             var purchases = await _context.PurchaseInvoices
-                .Where(p => p.Date >= start && p.Date <= end)
+                .Where(p => p.PurchaseDate >= start && p.PurchaseDate <= end)
                 .Select(p => new
                 {
-                    Date = p.Date,
+                    Date = p.PurchaseDate,
                     p.TotalAmount
                 })
                 .ToListAsync();
