@@ -1,3 +1,4 @@
+using System.Text;
 using Backend.Application.DTOs;
 using Backend.Application.Exceptions;
 using Backend.Application.Interfaces;
@@ -14,6 +15,7 @@ public class SaleInvoiceService : ISaleInvoiceService
     private readonly IPartsRepository _partsRepository;
     private readonly ICurrentUserService _currentUser;
     private readonly UserManager<User> _userManager;
+    private readonly IEmailService _emailService;
     private readonly ILogger<SaleInvoiceService> _logger;
 
     public SaleInvoiceService(
@@ -21,12 +23,14 @@ public class SaleInvoiceService : ISaleInvoiceService
         IPartsRepository partsRepository,
         ICurrentUserService currentUser,
         UserManager<User> userManager,
+        IEmailService emailService,
         ILogger<SaleInvoiceService> logger)
     {
         _salesInvoiceRepository = salesInvoiceRepository;
         _partsRepository = partsRepository;
         _currentUser = currentUser;
         _userManager = userManager;
+        _emailService = emailService;
         _logger = logger;
     }
 
@@ -161,6 +165,61 @@ public class SaleInvoiceService : ISaleInvoiceService
         return invoices.Select(i => MapToDto(i,
             i.Customer?.FullName ?? "Unknown",
             i.Staff?.FullName ?? "Unknown")).ToList();
+    }
+
+    public async Task SendInvoiceEmailAsync(int invoiceId)
+    {
+        var invoice = await _salesInvoiceRepository.GetByIdWithDetailsAsync(invoiceId)
+            ?? throw new NotFoundException($"Invoice {invoiceId} not found");
+
+        var customer = await _userManager.FindByIdAsync(invoice.CustomerId)
+            ?? throw new NotFoundException($"Customer not found");
+
+        if (string.IsNullOrEmpty(customer.Email))
+            throw new BadRequestException("Customer has no email address on file");
+
+        var staffName = invoice.Staff?.FullName ?? "Staff";
+        var body = BuildInvoiceHtml(invoice, customer.FullName, staffName);
+
+        await _emailService.SendEmailAsync(customer.Email, $"Invoice #{invoice.InvoiceId} from ADbackend", body);
+        _logger.LogInformation("Invoice {InvoiceId} emailed to {Email}", invoiceId, customer.Email);
+    }
+
+    private static string BuildInvoiceHtml(SalesInvoice invoice, string customerName, string staffName)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("<!DOCTYPE html><html><head><meta charset='utf-8'><style>");
+        sb.AppendLine("body{font-family:Arial,sans-serif;margin:0;padding:20px;color:#333}");
+        sb.AppendLine("h1{color:#1a1a1a;border-bottom:2px solid #e5e7eb;padding-bottom:8px}");
+        sb.AppendLine("table{width:100%;border-collapse:collapse;margin:16px 0}");
+        sb.AppendLine("th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #e5e7eb}");
+        sb.AppendLine("th{background:#f9fafb;font-weight:600}");
+        sb.AppendLine(".total-row td{font-weight:bold;border-top:2px solid #333}");
+        sb.AppendLine(".footer{margin-top:24px;font-size:12px;color:#6b7280}");
+        sb.AppendLine("</style></head><body>");
+        sb.AppendLine($"<h1>Invoice #{invoice.InvoiceId}</h1>");
+        sb.AppendLine($"<p><strong>Customer:</strong> {customerName}</p>");
+        sb.AppendLine($"<p><strong>Staff:</strong> {staffName}</p>");
+        sb.AppendLine($"<p><strong>Date:</strong> {invoice.SaleDate:MMMM dd, yyyy}</p>");
+        sb.AppendLine($"<p><strong>Due Date:</strong> {invoice.DueDate:MMMM dd, yyyy}</p>");
+        sb.AppendLine($"<p><strong>Payment Status:</strong> {invoice.PaymentStatus}</p>");
+        sb.AppendLine("<table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>");
+
+        foreach (var item in invoice.Items)
+        {
+            var lineTotal = item.Quantity * item.UnitPriceAtSale;
+            var partName = item.Part?.Name ?? $"Part #{item.PartId}";
+            sb.AppendLine($"<tr><td>{partName}</td><td>{item.Quantity}</td><td>Rs.{item.UnitPriceAtSale:F2}</td><td>Rs.{lineTotal:F2}</td></tr>");
+        }
+
+        sb.AppendLine("</tbody></table>");
+        sb.AppendLine($"<p><strong>Subtotal:</strong> Rs.{invoice.Subtotal:F2}</p>");
+        if (invoice.DiscountAmount > 0)
+            sb.AppendLine($"<p style='color:#16a34a'><strong>Discount:</strong> -Rs.{invoice.DiscountAmount:F2}</p>");
+        sb.AppendLine($"<h2>Total: Rs.{invoice.TotalAmount:F2}</h2>");
+        sb.AppendLine("<div class='footer'><p>Thank you for your business!</p></div>");
+        sb.AppendLine("</body></html>");
+        return sb.ToString();
     }
 
     private static SaleInvoiceResponseDto MapToDto(SalesInvoice invoice, string customerName, string staffName)

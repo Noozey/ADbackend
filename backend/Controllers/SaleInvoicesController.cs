@@ -38,4 +38,11 @@ public class SaleInvoicesController(ISaleInvoiceService saleInvoiceService) : Co
         var invoices = await saleInvoiceService.GetByCustomerIdAsync(customerId);
         return Ok(invoices);
     }
+
+    [HttpPost("{id}/email")]
+    public async Task<IActionResult> SendEmail(int id)
+    {
+        await saleInvoiceService.SendInvoiceEmailAsync(id);
+        return Ok(new { message = "Invoice emailed successfully." });
+    }
 }

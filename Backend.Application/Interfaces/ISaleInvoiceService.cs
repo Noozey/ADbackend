@@ -8,4 +8,5 @@ public interface ISaleInvoiceService
     Task<List<SaleInvoiceResponseDto>> GetAllAsync();
     Task<SaleInvoiceResponseDto?> GetByIdAsync(int id);
     Task<List<SaleInvoiceResponseDto>> GetByCustomerIdAsync(string customerId);
+    Task SendInvoiceEmailAsync(int invoiceId);
 }
