@@ -1,48 +1,33 @@
 using Backend.Application.DTOs;
-using Backend.Application.Interfaces;
-using Backend.Domain.Constants;
-using Microsoft.AspNetCore.Authorization;
+using Backend.Application.Services;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Backend.Controllers;
+namespace Backend.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = PolicyNames.AdminOnly)]
-public class VendorsController(IVendorService vendorService) : ControllerBase
+public class VendorController(VendorService service) : ControllerBase
 {
     [HttpGet]
-    public async Task<IActionResult> GetAll()
-    {
-        var vendors = await vendorService.GetAllAsync();
-        return Ok(vendors);
-    }
+    public async Task<IActionResult> GetAll() =>
+        Ok(await service.GetAllAsync());
 
-    [HttpGet("{id}")]
-    public async Task<IActionResult> GetById(int id)
-    {
-        var vendor = await vendorService.GetByIdAsync(id);
-        return vendor == null ? NotFound() : Ok(vendor);
-    }
+    [HttpGet("{id:int}")]
+    public async Task<IActionResult> GetById(int id) =>
+        await service.GetByIdAsync(id) is { } v ? Ok(v) : NotFound();
 
     [HttpPost]
-    public async Task<IActionResult> Create([FromBody] CreateVendorDto dto)
+    public async Task<IActionResult> Create(CreateVendorDto dto)
     {
-        var vendor = await vendorService.CreateAsync(dto);
-        return CreatedAtAction(nameof(GetById), new { id = vendor.VendorId }, vendor);
+        var created = await service.CreateAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = created.VendorId }, created);
     }
 
-    [HttpPut("{id}")]
-    public async Task<IActionResult> Update(int id, [FromBody] CreateVendorDto dto)
-    {
-        var vendor = await vendorService.UpdateAsync(id, dto);
-        return Ok(vendor);
-    }
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateVendorDto dto) =>
+        await service.UpdateAsync(id, dto) is { } v ? Ok(v) : NotFound();
 
-    [HttpDelete("{id}")]
-    public async Task<IActionResult> Delete(int id)
-    {
-        var result = await vendorService.DeleteAsync(id);
-        return result ? NoContent() : NotFound();
-    }
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id) =>
+        await service.DeleteAsync(id) ? NoContent() : NotFound();
 }
