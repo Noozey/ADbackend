@@ -1,4 +1,5 @@
 ﻿using Backend.Domain.Constants;
+using Backend.Application.DTOs;
 using Backend.Application.Interfaces;
 using Backend.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +15,9 @@ namespace Backend.Controllers;
 public class CustomersController(
     UserManager<User> userManager,
     ICustomerHistoryService customerHistoryService,
-    IVehicleRepository vehicleRepository) : ControllerBase
+    IVehicleRepository vehicleRepository,
+    IStaffCustomerService staffCustomerService,
+    ICurrentUserService currentUserService) : ControllerBase
 {
     [HttpGet]
     public async Task<IActionResult> GetAll()
@@ -76,6 +79,20 @@ public class CustomersController(
         return Ok(history);
     }
 
+    [HttpGet("me/history")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> GetMyHistory()
+    {
+        var customerId = currentUserService.UserId;
+        if (string.IsNullOrWhiteSpace(customerId))
+        {
+            return Unauthorized();
+        }
+
+        var history = await customerHistoryService.GetHistoryAsync(customerId);
+        return Ok(history);
+    }
+
     [HttpGet("search")]
     public async Task<IActionResult> Search([FromQuery] string term)
     {
@@ -107,5 +124,13 @@ public class CustomersController(
             address = c.Address
         });
         return Ok(result);
+    }
+
+    [HttpPost("register-with-vehicle")]
+    [Authorize(Policy = PolicyNames.StaffOrAdmin)]
+    public async Task<IActionResult> RegisterWithVehicle([FromBody] CreateCustomerWithVehicleDto dto)
+    {
+        var user = await staffCustomerService.RegisterCustomerWithVehicleAsync(dto);
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
     }
 }

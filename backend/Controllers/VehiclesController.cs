@@ -103,4 +103,46 @@ public class VehiclesController(
         await vehicleRepository.SaveChangesAsync();
         return NoContent();
     }
+
+    [HttpGet("me")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> GetMyVehicles()
+    {
+        var customerId = currentUser.UserId;
+        if (string.IsNullOrWhiteSpace(customerId)) return Unauthorized();
+
+        var vehicles = await vehicleRepository.GetByCustomerIdAsync(customerId);
+        var result = vehicles.Select(v => new VehicleDto
+        {
+            VehicleId = v.VehicleId,
+            VehicleNumber = v.VehicleNumber,
+            Make = v.Make,
+            Model = v.Model,
+            Mileage = v.Mileage
+        });
+        return Ok(result);
+    }
+
+    [HttpPost("me")]
+    [Authorize(Policy = PolicyNames.CustomerOnly)]
+    public async Task<IActionResult> AddMyVehicle([FromBody] VehicleDto dto)
+    {
+        var customerId = currentUser.UserId;
+        if (string.IsNullOrWhiteSpace(customerId)) return Unauthorized();
+
+        var vehicle = new Vehicle
+        {
+            CustomerId = customerId,
+            VehicleNumber = dto.VehicleNumber,
+            Make = dto.Make,
+            Model = dto.Model,
+            Mileage = dto.Mileage
+        };
+
+        vehicleRepository.Create(vehicle);
+        await vehicleRepository.SaveChangesAsync();
+
+        dto.VehicleId = vehicle.VehicleId;
+        return CreatedAtAction(nameof(GetMyVehicles), dto);
+    }
 }

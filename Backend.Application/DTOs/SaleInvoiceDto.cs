@@ -8,6 +8,13 @@ public class CreateSaleInvoiceDto
     public List<CreateSaleInvoiceItemDto> Items { get; set; } = new();
 }
 
+public class CreateCustomerSaleInvoiceDto
+{
+    public string PaymentStatus { get; set; } = "Paid";
+    public DateTime? DueDate { get; set; }
+    public List<CreateSaleInvoiceItemDto> Items { get; set; } = new();
+}
+
 public class CreateSaleInvoiceItemDto
 {
     public int PartId { get; set; }

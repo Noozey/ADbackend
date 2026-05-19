@@ -91,6 +91,9 @@ public static class DependencyInjection
         services.AddScoped<ICustomerHistoryService, CustomerHistoryService>();
         services.Configure<EmailSettings>(configuration.GetSection(EmailSettings.SectionName));
         services.AddScoped<IEmailService, Services.EmailService>();
+        services.AddScoped<IVendorRepository, VendorRepository>();
+        services.AddScoped<IVendorService, VendorService>();
+        services.AddScoped<IStaffCustomerService, StaffCustomerService>();
         services.AddLogging();
 
         return services;

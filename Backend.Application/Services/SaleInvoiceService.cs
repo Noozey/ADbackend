@@ -129,6 +129,75 @@ public class SaleInvoiceService : ISaleInvoiceService
         return MapToDto(createdInvoice, customer.FullName, staffName);
     }
 
+    public async Task<SaleInvoiceResponseDto> CreateForCustomerAsync(string customerId, CreateCustomerSaleInvoiceDto dto)
+    {
+        _logger.LogInformation("Creating customer invoice for Customer {CustomerId}", customerId);
+
+        var customer = await _userManager.FindByIdAsync(customerId)
+            ?? throw new NotFoundException($"Customer with ID {customerId} not found");
+
+        var roles = await _userManager.GetRolesAsync(customer);
+        if (!roles.Contains(Roles.Customer))
+            throw new UnauthorizedException("User does not have the Customer role");
+
+        if (dto.Items == null || dto.Items.Count == 0)
+            throw new BadRequestException("At least one item is required");
+
+        var partIds = dto.Items.Select(i => i.PartId).Distinct().ToList();
+        var parts = (await _partsRepository.GetByIdsAsync(partIds)).ToList();
+        var partsDict = parts.ToDictionary(p => p.PartId);
+
+        var itemsToCreate = new List<(SalesItem Item, Part Part)>();
+        foreach (var item in dto.Items)
+        {
+            if (!partsDict.TryGetValue(item.PartId, out var part))
+                throw new NotFoundException($"Part with ID {item.PartId} not found");
+
+            if (item.Quantity <= 0)
+                throw new BadRequestException($"Invalid quantity for part '{part.Name}'");
+
+            if (part.StockQuantity < item.Quantity)
+            {
+                _logger.LogWarning("Insufficient stock for Part {PartId}: Available {Available}, Requested {Requested}",
+                    item.PartId, part.StockQuantity, item.Quantity);
+                throw new BadRequestException(
+                    $"Insufficient stock for '{part.Name}'. Available: {part.StockQuantity}, requested: {item.Quantity}");
+            }
+
+            itemsToCreate.Add((new SalesItem
+            {
+                PartId = item.PartId,
+                Quantity = item.Quantity,
+                UnitPriceAtSale = part.Price
+            }, part));
+        }
+
+        var subtotal = itemsToCreate.Sum(i => i.Part.Price * i.Item.Quantity);
+        var discount = subtotal > 5000 ? subtotal * 0.10m : 0;
+        var total = subtotal - discount;
+
+        var paymentStatus = dto.PaymentStatus ?? "Paid";
+        var dueDate = dto.DueDate.HasValue
+            ? DateTime.SpecifyKind(dto.DueDate.Value, DateTimeKind.Utc)
+            : (paymentStatus == "Paid" ? DateTime.UtcNow : DateTime.UtcNow.AddDays(30));
+
+        var invoice = new SalesInvoice
+        {
+            CustomerId = customerId,
+            StaffId = customerId,
+            SaleDate = DateTime.UtcNow,
+            DueDate = dueDate,
+            Subtotal = subtotal,
+            DiscountAmount = discount,
+            TotalAmount = total,
+            PaymentStatus = paymentStatus
+        };
+
+        var createdInvoice = await _salesInvoiceRepository.CreateInvoiceAsync(invoice, itemsToCreate);
+
+        return MapToDto(createdInvoice, customer.FullName, string.Empty);
+    }
+
     /// <summary>
     /// Retrieves all sales invoices with customer and staff details.
     /// </summary>
