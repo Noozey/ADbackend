@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Mail;
 using Backend.Application.Interfaces;
 using Backend.Application.Settings;
+using Backend.Domain.Entities;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -43,5 +44,19 @@ public class EmailService : IEmailService
 
         await client.SendMailAsync(message);
         _logger.LogInformation("Email sent to {To}: {Subject}", to, subject);
+    }
+
+    public async Task SendOverdueNoticeAsync(string to, SalesInvoice invoice)
+    {
+        var daysOverdue = (DateTime.UtcNow - invoice.DueDate).Days;
+        var subject = $"Overdue Invoice #{invoice.InvoiceId} - {daysOverdue} Days Past Due";
+        var body = $"""
+        <h2>Payment Overdue</h2>
+        <p>Invoice <strong>#{invoice.InvoiceId}</strong> is <strong>{daysOverdue} days</strong> overdue.</p>
+        <p>Due Date: {invoice.DueDate:yyyy-MM-dd}</p>
+        <p>Amount Due: <strong>{invoice.TotalAmount:C}</strong></p>
+        <p>Please settle immediately to avoid further action.</p>
+    """;
+        await SendEmailAsync(to, subject, body);
     }
 }
