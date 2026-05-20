@@ -18,57 +18,62 @@ namespace Backend.Controllers
             _context = context;
         }
 
-        [HttpGet("financial")]
-        public async Task<ActionResult<FinancialReportDto>> GetFinancialReport(
-            [FromQuery] DateTime start,
-            [FromQuery] DateTime end)
+        private async Task<FinancialReportDto> BuildReport(DateTime start, DateTime end)
         {
-            if (start.Kind == DateTimeKind.Unspecified)
-                start = DateTime.SpecifyKind(start, DateTimeKind.Utc);
-            if (end.Kind == DateTimeKind.Unspecified)
-                end = DateTime.SpecifyKind(end, DateTimeKind.Utc);
-
             var sales = await _context.SalesInvoices
                 .Where(s => s.SaleDate >= start && s.SaleDate <= end)
-                .Select(s => new
-                {
-                    Date = s.SaleDate,
-                    s.TotalAmount
-                })
+                .Select(s => new { Date = s.SaleDate, s.TotalAmount })
                 .ToListAsync();
 
             var purchases = await _context.PurchaseInvoices
                 .Where(p => p.PurchaseDate >= start && p.PurchaseDate <= end)
-                .Select(p => new
-                {
-                    Date = p.PurchaseDate,
-                    p.TotalAmount
-                })
+                .Select(p => new { Date = p.PurchaseDate, p.TotalAmount })
                 .ToListAsync();
 
             var revenue = sales.Sum(s => s.TotalAmount);
             var expenses = purchases.Sum(p => p.TotalAmount);
 
-            var allDates = sales.Select(s => s.Date)
-                .Concat(purchases.Select(p => p.Date))
-                .Select(d => d.Date)
+            var breakdown = sales.Select(s => s.Date.Date)
+                .Concat(purchases.Select(p => p.Date.Date))
                 .Distinct()
                 .OrderBy(d => d)
-                .ToList();
-
-            var breakdown = allDates.Select(d => new DailySummary(
+                .Select(d => new DailySummary(
                     d,
                     sales.Where(s => s.Date.Date == d).Sum(s => s.TotalAmount),
-                    purchases.Where(p => p.Date.Date == d).Sum(p => p.TotalAmount)
-                ))
+                    purchases.Where(p => p.Date.Date == d).Sum(p => p.TotalAmount)))
                 .ToList();
 
-            return new FinancialReportDto(
-                revenue,
-                expenses,
-                revenue - expenses,
-                breakdown
-            );
+            return new FinancialReportDto(revenue, expenses, revenue - expenses, breakdown);
+        }
+
+        private static (DateTime start, DateTime end) ToUtcRange(DateTime s, DateTime e) =>
+            (DateTime.SpecifyKind(s, DateTimeKind.Utc),
+             DateTime.SpecifyKind(e, DateTimeKind.Utc));
+
+        [HttpGet("financial/daily")]
+        public async Task<ActionResult<FinancialReportDto>> GetDailyReport(
+            [FromQuery] DateTime date)
+        {
+            var (start, end) = ToUtcRange(date.Date, date.Date.AddDays(1).AddTicks(-1));
+            return await BuildReport(start, end);
+        }
+
+        [HttpGet("financial/monthly")]
+        public async Task<ActionResult<FinancialReportDto>> GetMonthlyReport(
+            [FromQuery] int year, [FromQuery] int month)
+        {
+            var start = new DateTime(year, month, 1, 0, 0, 0, DateTimeKind.Utc);
+            var end = start.AddMonths(1).AddTicks(-1);
+            return await BuildReport(start, end);
+        }
+
+        [HttpGet("financial/yearly")]
+        public async Task<ActionResult<FinancialReportDto>> GetYearlyReport(
+            [FromQuery] int year)
+        {
+            var start = new DateTime(year, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var end = start.AddYears(1).AddTicks(-1);
+            return await BuildReport(start, end);
         }
     }
 }
