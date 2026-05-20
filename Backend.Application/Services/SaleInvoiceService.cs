@@ -262,13 +262,14 @@ public class SaleInvoiceService : ISaleInvoiceService
         if (string.IsNullOrWhiteSpace(status))
             throw new BadRequestException("Payment status is required");
 
-        if (!string.Equals(status, PaymentStatuses.Paid, StringComparison.OrdinalIgnoreCase))
-            throw new BadRequestException("Payment status can only be updated to Paid from this page");
+        var validStatuses = new[] { PaymentStatuses.Paid, PaymentStatuses.Pending, PaymentStatuses.Overdue };
+        if (!validStatuses.Contains(status, StringComparer.OrdinalIgnoreCase))
+            throw new BadRequestException($"Payment status must be one of: {string.Join(", ", validStatuses)}");
 
         var invoice = await _salesInvoiceRepository.GetByIdWithDetailsAsync(id)
             ?? throw new NotFoundException($"Invoice {id} not found");
 
-        invoice.PaymentStatus = PaymentStatuses.Paid;
+        invoice.PaymentStatus = status;
         await _salesInvoiceRepository.SaveChangesAsync();
 
         _logger.LogInformation("Invoice {InvoiceId} payment status updated to {Status}", id, status);
