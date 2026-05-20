@@ -54,9 +54,9 @@ public class PartRequestService : IPartRequestService
         }).ToList();
     }
 
-    public async Task<List<PartRequestResponseDto>> GetAllAsync()
+    public async Task<List<PartRequestResponseDto>> GetAllAsync(string? status = null)
     {
-        var requests = await _repository.GetAllPartRequestsAsync();
+        var requests = await _repository.GetAllPartRequestsAsync(status);
         return requests.Select(r => new PartRequestResponseDto
         {
             Id = r.Id,
@@ -72,6 +72,11 @@ public class PartRequestService : IPartRequestService
     {
         var request = await _repository.GetPartRequestByIdAsync(id)
             ?? throw new KeyNotFoundException($"Part request {id} not found");
+
+        if (string.IsNullOrWhiteSpace(dto.Status))
+        {
+            throw new ArgumentException("Status is required", nameof(dto));
+        }
 
         request.Status = dto.Status;
         await _repository.SaveChangesAsync();

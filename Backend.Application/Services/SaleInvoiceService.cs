@@ -210,6 +210,27 @@ public class SaleInvoiceService : ISaleInvoiceService
             i.Staff?.FullName ?? "Unknown")).ToList();
     }
 
+    public async Task<PagedSaleInvoiceResponseDto> GetPagedAsync(int page, int pageSize)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var totalCount = await _salesInvoiceRepository.CountAllAsync();
+        var invoices = await _salesInvoiceRepository.GetPagedWithDetailsAsync(page, pageSize);
+        var items = invoices.Select(i => MapToDto(i,
+            i.Customer?.FullName ?? "Unknown",
+            i.Staff?.FullName ?? "Unknown")).ToList();
+
+        return new PagedSaleInvoiceResponseDto
+        {
+            Items = items,
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize)
+        };
+    }
+
     /// <summary>
     /// Retrieves a single invoice by ID with related items.
     /// </summary>
@@ -234,6 +255,27 @@ public class SaleInvoiceService : ISaleInvoiceService
         return invoices.Select(i => MapToDto(i,
             i.Customer?.FullName ?? "Unknown",
             i.Staff?.FullName ?? "Unknown")).ToList();
+    }
+
+    public async Task<SaleInvoiceResponseDto> UpdatePaymentStatusAsync(int id, string status)
+    {
+        if (string.IsNullOrWhiteSpace(status))
+            throw new BadRequestException("Payment status is required");
+
+        if (!string.Equals(status, PaymentStatuses.Paid, StringComparison.OrdinalIgnoreCase))
+            throw new BadRequestException("Payment status can only be updated to Paid from this page");
+
+        var invoice = await _salesInvoiceRepository.GetByIdWithDetailsAsync(id)
+            ?? throw new NotFoundException($"Invoice {id} not found");
+
+        invoice.PaymentStatus = PaymentStatuses.Paid;
+        await _salesInvoiceRepository.SaveChangesAsync();
+
+        _logger.LogInformation("Invoice {InvoiceId} payment status updated to {Status}", id, status);
+
+        return MapToDto(invoice,
+            invoice.Customer?.FullName ?? "Unknown",
+            invoice.Staff?.FullName ?? "Unknown");
     }
 
     public async Task SendInvoiceEmailAsync(int invoiceId)

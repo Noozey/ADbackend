@@ -29,10 +29,18 @@ public class PartRequestRepository : IPartRequestRepository
             .ToListAsync();
     }
 
-    public async Task<List<PartRequest>> GetAllPartRequestsAsync()
+    public async Task<List<PartRequest>> GetAllPartRequestsAsync(string? status = null)
     {
-        return await _context.PartRequests
+        var query = _context.PartRequests
             .Include(pr => pr.Customer)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            query = query.Where(pr => pr.Status.ToLower() == status.ToLower());
+        }
+
+        return await query
             .OrderByDescending(pr => pr.CreatedAt)
             .ToListAsync();
     }
